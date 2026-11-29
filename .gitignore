@@ -63,3 +63,4 @@ graphify-out/manifest.json
 
 # Ajustes locales de Claude Code que se utilizo para generar graphify
 .claude/settings.local.json
+.claude/settings.json

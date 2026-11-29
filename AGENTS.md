@@ -5,7 +5,7 @@ Si algo aquí contradice una instrucción puntual del usuario, gana el usuario.
 
 ## Qué es el proyecto
 App bancaria móvil en Flutter (proyecto integrador Acelera TI · Flutter BAM).
-Backend: Firebase (Auth, Firestore, Cloud Messaging). Estado: Riverpod. Navegación: go_router.
+Backend: Firebase (Auth, Firestore, Cloud Messaging) y Cloud Functions en Python (`functions/`) para las operaciones que escriben datos bancarios. Estado: Riverpod. Navegación: go_router.
 
 ## Flujo de trabajo (Spec-Driven Development)
 1. Todo cambio de comportamiento empieza en `specs/NNN-nombre/spec.md` (qué y por qué).
@@ -31,6 +31,12 @@ flutter analyze
 dart format lib test
 flutter test --coverage
 flutter run -t lib/main_dev.dart                            # entorno dev
+# Backend (Python)
+cd functions && pip install -r requirements-dev.txt && pytest -q
+
+# Demostración con emuladores (3 terminales)
+firebase emulators:start --project bankpick-dev
+flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true
 ```
 
 ## Reglas para el agente
@@ -43,6 +49,8 @@ flutter run -t lib/main_dev.dart                            # entorno dev
 - Cada cambio en `domain` o en un notifier debe traer o actualizar tests en `test/`.
 - Cambios de reglas de seguridad en `firestore.rules` requieren revisión humana explícita.
 - Commits con Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `chore: ...`.
+- Todo dato bancario (saldos, movimientos) se escribe SOLO desde Cloud Functions; el cliente no escribe (ver `firestore.rules`).
+- Cambios en `functions/` deben traer pruebas de pytest y pasar el job `functions` del CI.
 
 ## MCP (Model Context Protocol)
 Servidores MCP recomendados para este repo (ver `.mcp.json`):

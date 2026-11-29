@@ -1,0 +1,13 @@
+# Tareas — Transferencias
+- [x] T1 Reglas de negocio puras en Python con pruebas
+- [x] T2 Función callable `transfer_funds` con transacción atómica y pruebas con Firestore falso
+- [x] T3 Dominio, datos y DI de transferencias en Flutter
+- [x] T4 `TransferNotifier` con estados idle/loading/success/error y pruebas
+- [x] T5 Pantalla de transferencia real (cuenta de origen, destino, monto, nota)
+- [x] T6 Mapeo de `FirebaseFunctionsException` a `Failure` (nuevo `ValidationFailure`)
+- [x] T7 Modo emuladores para la demostración y seed de datos
+- [x] T8 Job de CI para el backend
+- [ ] T9 Mensajes del servidor por código de motivo + l10n (en/es)
+- [ ] T10 `account_number` en movimientos y filtro por cuenta en el dashboard
+- [ ] T11 Idempotencia por clave de operación
+- [ ] T12 Prueba de widget del formulario de transferencia

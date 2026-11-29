@@ -38,6 +38,7 @@ Se generó el grafo de conocimiento del repositorio (`graphify-out/`):
 - Limitación observada: el primer análisis incluyó carpetas de plataforma (`windows/`, `linux/`),
   imágenes y archivos de localización, que añaden ruido; las actualizaciones se hacen sobre
   `lib`, `functions`, `test`, `specs` y `docs`.
+- El hook local de Graphify (`.claude/settings.json`) no se versiona porque contiene la ruta del ejecutable de cada equipo; cada desarrollador lo genera con `graphify claude install`.
 
 Evidencia: `graphify-out/GRAPH_REPORT.md`, `graphify-out/graph.html`, `graphify-out/graph.json`.
 

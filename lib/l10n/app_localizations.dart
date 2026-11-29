@@ -580,6 +580,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Canada'**
   String get canada;
+
+  /// No description provided for @receiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share these details to receive a transfer.'**
+  String get receiveHint;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number copied'**
+  String get copied;
+
+  /// No description provided for @noAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no accounts available.'**
+  String get noAccounts;
+
+  /// No description provided for @sendTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send transfer'**
+  String get sendTransfer;
+
+  /// No description provided for @transferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed'**
+  String get transferDone;
+
+  /// No description provided for @invalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get invalidAmount;
+
+  /// No description provided for @invalidAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the destination account number'**
+  String get invalidAccount;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

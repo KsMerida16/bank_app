@@ -12,25 +12,32 @@ class MockAuthenticationRepository extends Mock
     implements AuthenticationRepository {}
 
 void main() {
-  test('el grafo de dependencias se puede sobreescribir sin Firebase', () async {
-    final repository = MockAuthenticationRepository();
-    when(
-      () => repository.signInWithEmailAndPassword('a@b.com', 'pw'),
-    ).thenAnswer((_) async => const User(email: 'a@b.com', name: 'Ana'));
+  test(
+    'el grafo de dependencias se puede sobreescribir sin Firebase',
+    () async {
+      final repository = MockAuthenticationRepository();
+      when(
+        () => repository.signInWithEmailAndPassword('a@b.com', 'pw'),
+      ).thenAnswer((_) async => const User(email: 'a@b.com', name: 'Ana'));
 
-    final container = ProviderContainer(
-      overrides: [authenticationRepositoryProvider.overrideWithValue(repository)],
-    );
-    addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    final ok = await container
-        .read(signInRiverpodProvider.notifier)
-        .login('a@b.com', 'pw');
+      final ok = await container
+          .read(signInRiverpodProvider.notifier)
+          .login('a@b.com', 'pw');
 
-    expect(ok, isTrue);
-    expect(container.read(signInRiverpodProvider), isA<SignInSuccessState>());
-    verify(() => repository.signInWithEmailAndPassword('a@b.com', 'pw')).called(1);
-  });
+      expect(ok, isTrue);
+      expect(container.read(signInRiverpodProvider), isA<SignInSuccessState>());
+      verify(
+        () => repository.signInWithEmailAndPassword('a@b.com', 'pw'),
+      ).called(1);
+    },
+  );
 
   test('los providers de infraestructura son los únicos que tocan Firebase', () {
     // Sin Firebase.initializeApp, leer los use cases solo con overrides

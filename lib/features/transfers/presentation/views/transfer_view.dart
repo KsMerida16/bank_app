@@ -1,282 +1,201 @@
+import 'package:bank_app/core/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/navigation/router.dart';
+import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';
+import 'package:bank_app/features/dashboard/presentation/state/dashboard_state.dart';
+import 'package:bank_app/features/transfers/domain/entities/transfer_request.dart';
+import 'package:bank_app/features/transfers/presentation/state/transfer_notifier.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/colors_scope.dart';
 import 'package:bank_app/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class TransferPage extends StatefulWidget {
+class TransferPage extends ConsumerStatefulWidget {
   const TransferPage({super.key});
 
   @override
-  State<TransferPage> createState() => _TransferPageState();
+  ConsumerState<TransferPage> createState() => _TransferPageState();
 }
 
-class _TransferPageState extends State<TransferPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  final TextEditingController accountController = TextEditingController();
-  final TextEditingController bankController = TextEditingController();
-  final TextEditingController countryController = TextEditingController();
-  final TextEditingController amountController = TextEditingController();
-  final TextEditingController noteController = TextEditingController();
-  final TextEditingController swiftController = TextEditingController();
+class _TransferPageState extends ConsumerState<TransferPage> {
+  final _accountController = TextEditingController();
+  final _amountController = TextEditingController();
+  final _noteController = TextEditingController();
+  Account? _source;
+  String? _formError;
 
   @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+  void dispose() {
+    _accountController.dispose();
+    _amountController.dispose();
+    _noteController.dispose();
+    super.dispose();
   }
 
-  Widget sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8, top: 18),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white70,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
+  List<Account> _accounts() =>
+      ref.read(dashboardNotifierProvider).mapOrNull(loaded: (s) => s.accounts) ??
+      const [];
 
-  Widget textField(
-    String hint,
-    TextEditingController controller, {
-    TextInputType type = TextInputType.text,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: type,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white38),
-        filled: true,
-        fillColor: const Color(0xFF1A1F38),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    );
-  }
+  Future<void> _submit(AppLocalizations t) async {
+    final source = _source ?? _accounts().firstOrNull;
+    final amount =
+        double.tryParse(_amountController.text.trim().replaceAll(',', '.'));
+    final dest = _accountController.text.trim();
 
-  Widget dropdown(String hint, List<String> items) {
-    String value = items.first;
+    String? error;
+    if (source == null) {
+      error = t.noAccounts;
+    } else if (dest.isEmpty) {
+      error = t.invalidAccount;
+    } else if (amount == null || amount <= 0) {
+      error = t.invalidAmount;
+    }
+    setState(() => _formError = error);
+    if (error != null) return;
 
-    return StatefulBuilder(
-      builder: (context, setState) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1F38),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: DropdownButton(
-            dropdownColor: const Color(0xFF1A1F38),
-            value: value,
-            isExpanded: true,
-            underline: const SizedBox(),
-            style: const TextStyle(color: Colors.white),
-            iconEnabledColor: Colors.white,
-            items: items
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (v) {
-              setState(() {
-                value = v!;
-              });
-            },
+    await ref.read(transferNotifierProvider.notifier).submit(
+          TransferRequest(
+            fromAccountNumber: source!.accountNumber,
+            toAccountNumber: dest,
+            amount: amount!,
+            note: _noteController.text.trim(),
           ),
         );
-      },
-    );
-  }
-
-  Widget sendButton(String type) {
-    return SizedBox(
-      height: 55,
-      child: ElevatedButton.icon(
-        icon: const Icon(Icons.send, color: Colors.white),
-        label: Text("Send $type", style: const TextStyle(color: Colors.white)),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF0066FF),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text("$type transfer sent")));
-        },
-      ),
-    );
-  }
-
-  Widget thirdPartyForm(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: ListView(
-        children: [
-          sectionTitle(t.originAccount),
-
-          dropdown("Account", [t.checkingAccount, t.savingsAccount]),
-
-          sectionTitle(t.destContact),
-
-          dropdown("Contact", [
-            "Camilo Sotomayor",
-            "Maria Lopez",
-            "Carlos Perez",
-          ]),
-
-          sectionTitle(t.amount),
-
-          textField(
-            t.enterAmount,
-            amountController,
-            type: TextInputType.number,
-          ),
-
-          sectionTitle(t.note),
-
-          textField(t.optionalNote, noteController),
-
-          const SizedBox(height: 30),
-
-          sendButton(t.thirdParty),
-        ],
-      ),
-    );
-  }
-
-  Widget achForm(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: ListView(
-        children: [
-          sectionTitle(t.originAccount),
-
-          dropdown("Account", [t.checkingAccount, t.savingsAccount]),
-
-          sectionTitle(t.selectBank),
-
-          dropdown("Bank", [
-            "Banco Industrial",
-            "Banrural",
-            "BAC",
-            "G&T Continental",
-            "Bantrab",
-            "Banco Azteca",
-            "BancoNexa",
-            "Promerica",
-            "Banco Cuscatlan",
-            "Interbanco",
-            "Ficohsa",
-            "",
-          ]),
-
-          sectionTitle(t.accountNumber),
-
-          textField(t.enterAccount, accountController),
-
-          sectionTitle(t.amount),
-
-          textField(
-            t.enterAmount,
-            amountController,
-            type: TextInputType.number,
-          ),
-
-          sectionTitle(t.note),
-
-          textField(t.optionalNote, noteController),
-
-          const SizedBox(height: 30),
-
-          sendButton(t.ach),
-        ],
-      ),
-    );
-  }
-
-  Widget internationalForm(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: ListView(
-        children: [
-          sectionTitle(t.originAccount),
-
-          dropdown("Account", [t.checkingAccount, t.savingsAccount]),
-
-          sectionTitle(t.country),
-
-          dropdown("Country", [
-            "United States",
-            "Mexico",
-            "Spain",
-            "Canada",
-            "Guatemala",
-            "El Salvador",
-            "Colombia",
-          ]),
-
-          sectionTitle(t.swiftCode),
-
-          textField(t.enterSwift, swiftController),
-
-          sectionTitle(t.accountNumber),
-
-          textField(t.enterAccount, accountController),
-
-          sectionTitle(t.amount),
-
-          textField(
-            t.enterAmount,
-            amountController,
-            type: TextInputType.number,
-          ),
-
-          sectionTitle(t.note),
-
-          textField(t.optionalNote, noteController),
-
-          const SizedBox(height: 30),
-
-          sendButton(t.international),
-        ],
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final c = AppColorsScope.of(context);
     final t = AppLocalizations.of(context)!;
+    final accounts = _accounts();
+    final source = _source ?? accounts.firstOrNull;
+    final state = ref.watch(transferNotifierProvider);
+
+    ref.listen<TransferState>(transferNotifierProvider, (_, next) {
+      if (next is TransferSuccess) {
+        ref.read(dashboardNotifierProvider.notifier).refreshDashboard();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(t.transferDone)));
+        context.goNamed(Routes.dashboard);
+      }
+    });
+
+    final serverError = state is TransferError ? state.message : null;
+    final loading = state is TransferLoading;
+
     return Scaffold(
-      backgroundColor: c.background, // const Color(0xFF0F1220),
+      backgroundColor: c.background,
       appBar: CustomAppBar(
         title: t.transfer,
-        onPressed: () {
-          context.goNamed(Routes.dashboard);
-        },
+        onPressed: () => context.goNamed(Routes.dashboard),
       ),
-      body: TabBarView(
-        controller: _tabController,
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          thirdPartyForm(context),
-          achForm(context),
-          internationalForm(context),
+          _title(t.originAccount),
+          _box(
+            DropdownButton<Account>(
+              value: source,
+              isExpanded: true,
+              underline: const SizedBox(),
+              dropdownColor: const Color(0xFF1A1F38),
+              style: const TextStyle(color: Colors.white),
+              iconEnabledColor: Colors.white,
+              items: [
+                for (final a in accounts)
+                  DropdownMenuItem(
+                    value: a,
+                    child: Text(
+                      '${a.accountType} · ${a.accountNumber} · '
+                      '${a.accountBalance.toStringAsFixed(2)}',
+                    ),
+                  ),
+              ],
+              onChanged: loading ? null : (a) => setState(() => _source = a),
+            ),
+          ),
+          _title(t.accountNumber),
+          _field(t.enterAccount, _accountController, TextInputType.number),
+          _title(t.amount),
+          _field(
+            t.enterAmount,
+            _amountController,
+            const TextInputType.numberWithOptions(decimal: true),
+          ),
+          _title(t.note),
+          _field(t.optionalNote, _noteController, TextInputType.text),
+          if (_formError != null || serverError != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              _formError ?? serverError!,
+              style: const TextStyle(color: Colors.redAccent),
+            ),
+          ],
+          const SizedBox(height: 30),
+          SizedBox(
+            height: 55,
+            child: ElevatedButton.icon(
+              onPressed: loading ? null : () => _submit(t),
+              icon: loading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.send, color: Colors.white),
+              label: Text(
+                t.sendTransfer,
+                style: const TextStyle(color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0066FF),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+
+  Widget _title(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 18),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      );
+
+  Widget _box(Widget child) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1F38),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: child,
+      );
+
+  Widget _field(String hint, TextEditingController ctrl, TextInputType type) =>
+      TextField(
+        controller: ctrl,
+        keyboardType: type,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: Colors.white38),
+          filled: true,
+          fillColor: const Color(0xFF1A1F38),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      );
 }

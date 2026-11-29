@@ -14,7 +14,6 @@ final movementsRepositoryProvider = Provider<MovementsRepository>(
 );
 
 final getMovsByPageUseCaseProvider = Provider<GetMovsByPageUseCase>(
-  (ref) => GetMovsByPageUseCase(
-    repository: ref.watch(movementsRepositoryProvider),
-  ),
+  (ref) =>
+      GetMovsByPageUseCase(repository: ref.watch(movementsRepositoryProvider)),
 );

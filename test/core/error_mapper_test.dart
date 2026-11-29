@@ -62,7 +62,10 @@ void main() {
         return DioException(
           requestOptions: options,
           type: DioExceptionType.badResponse,
-          response: Response<dynamic>(requestOptions: options, statusCode: status),
+          response: Response<dynamic>(
+            requestOptions: options,
+            statusCode: status,
+          ),
         );
       }
 

@@ -15,5 +15,5 @@ abstract class AppFirebaseKeys {
 }
 
 abstract class AppFirebasePaginationConstants {
-  static final int defaultLimit = 2;
+  static final int defaultLimit = 10;
 }

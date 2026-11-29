@@ -2,6 +2,7 @@ import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/users/data/data_sources/firestore_users_data_source.dart';
 import 'package:bank_app/core/users/domain/entities/user.dart';
 import 'package:bank_app/core/users/domain/repositories/users_repository.dart';
+import 'package:bank_app/core/users/data/mappers/user_mapper.dart';
 
 class UsersRepositoryImpl implements UsersRepository {
   UsersRepositoryImpl({
@@ -14,7 +15,7 @@ class UsersRepositoryImpl implements UsersRepository {
   Future<User> getUser(String userId) async {
     try {
       final userModel = await _firestoreUsersDataSource.getUser(userId);
-      return User.fromModel(userModel);
+      return userModel.toEntity();
     } catch (e) {
       throw mapToFailure(e, context: 'cargar el usuario');
     }

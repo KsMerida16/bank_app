@@ -17,21 +17,24 @@ Movement _movement(String timestamp) => Movement(
 );
 
 void main() {
-  test('delega la paginación al repositorio con los mismos parámetros', () async {
-    final repository = MockMovementsRepository();
-    final page = [_movement('1'), _movement('2')];
-    when(
-      () => repository.getMovementsByPage('uid-1', 2, ''),
-    ).thenAnswer((_) async => page);
+  test(
+    'delega la paginación al repositorio con los mismos parámetros',
+    () async {
+      final repository = MockMovementsRepository();
+      final page = [_movement('1'), _movement('2')];
+      when(
+        () => repository.getMovementsByPage('uid-1', 2, ''),
+      ).thenAnswer((_) async => page);
 
-    final result = await GetMovsByPageUseCase(
-      repository: repository,
-    ).call('uid-1', 2, '');
+      final result = await GetMovsByPageUseCase(
+        repository: repository,
+      ).call('uid-1', 2, '');
 
-    expect(result, page);
-    verify(() => repository.getMovementsByPage('uid-1', 2, '')).called(1);
-    verifyNoMoreInteractions(repository);
-  });
+      expect(result, page);
+      verify(() => repository.getMovementsByPage('uid-1', 2, '')).called(1);
+      verifyNoMoreInteractions(repository);
+    },
+  );
 
   test('propaga el error del repositorio', () {
     final repository = MockMovementsRepository();

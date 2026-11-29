@@ -85,5 +85,13 @@
 
   "unitedStates": "Estados Unidos",
   "spain": "España",
-  "canada": "Canadá"
+  "canada": "Canadá",
+  "receiveHint": "Comparte estos datos para recibir una transferencia.",
+  "copy": "Copiar",
+  "copied": "Número de cuenta copiado",
+  "noAccounts": "No tienes cuentas disponibles.",
+  "sendTransfer": "Enviar transferencia",
+  "transferDone": "Transferencia realizada",
+  "invalidAmount": "Ingresa un monto válido",
+  "invalidAccount": "Ingresa el número de cuenta de destino"
 }

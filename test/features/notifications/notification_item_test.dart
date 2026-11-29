@@ -3,8 +3,7 @@ import 'package:bank_app/features/notifications/presentation/widgets/notificatio
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _wrap(Widget child) =>
-    MaterialApp(home: Scaffold(body: child));
+Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
   testWidgets('muestra título, mensaje y llama onTap', (tester) async {

@@ -254,4 +254,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get canada => 'Canadá';
+
+  @override
+  String get receiveHint => 'Comparte estos datos para recibir una transferencia.';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get copied => 'Número de cuenta copiado';
+
+  @override
+  String get noAccounts => 'No tienes cuentas disponibles.';
+
+  @override
+  String get sendTransfer => 'Enviar transferencia';
+
+  @override
+  String get transferDone => 'Transferencia realizada';
+
+  @override
+  String get invalidAmount => 'Ingresa un monto válido';
+
+  @override
+  String get invalidAccount => 'Ingresa el número de cuenta de destino';
 }

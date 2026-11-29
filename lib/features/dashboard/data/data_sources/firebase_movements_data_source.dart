@@ -32,7 +32,7 @@ class FirebaseMovementsDataSource {
       final baseQuery = _firestore
           .collection(AppFirebaseCollections.movements)
           .where(AppFirebaseKeys.movementsKey, isEqualTo: userId)
-          .orderBy('timestamp')
+          .orderBy('timestamp', descending: true)
           .limit(limit);
 
       final querySnapshot = await (timestamp.isEmpty

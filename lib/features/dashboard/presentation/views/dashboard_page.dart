@@ -13,7 +13,7 @@ class DashboardPage extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () => context.go('/settings'),
-          )
+          ),
         ],
       ),
       body: Padding(
@@ -28,10 +28,13 @@ class DashboardPage extends StatelessWidget {
                   children: [
                     Text("Saldo disponible"),
                     SizedBox(height: 8),
-                    Text("Q 12,450.00",
-                        style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold)),
+                    Text(
+                      "Q 12,450.00",
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
               ),

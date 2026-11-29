@@ -2,6 +2,7 @@ import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:bank_app/core/logging/app_logger.dart';
 import 'package:bank_app/core/users/data/data_sources/firestore_users_data_source.dart';
+import 'package:bank_app/core/users/data/mappers/user_mapper.dart';
 import 'package:bank_app/core/users/domain/entities/user.dart';
 import 'package:bank_app/features/auth/data/data_sources/firebase_authentication_data_source.dart';
 import 'package:bank_app/features/auth/data/models/user_password_model.dart';
@@ -40,7 +41,7 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
     );
     try {
       final user = await _firestoreUsersDataSource.getUser(authModel.id);
-      return User.fromModel(user);
+      return user.toEntity();
     } catch (e) {
       // Decisión temporal: si el perfil no se puede leer (p. ej. reglas de
       // Firestore), se permite el acceso con los datos de Firebase Auth.

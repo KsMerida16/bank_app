@@ -15,7 +15,10 @@ void main() {
   late MockFirebaseAuth auth;
   late FirebaseAuthenticationDataSource dataSource;
 
-  const credentials = UserPasswordModel(email: 'ana@bank.com', password: 'secret1');
+  const credentials = UserPasswordModel(
+    email: 'ana@bank.com',
+    password: 'secret1',
+  );
 
   setUp(() {
     auth = MockFirebaseAuth();
@@ -45,7 +48,9 @@ void main() {
   });
 
   test('credenciales inválidas -> AuthFailure con mensaje amigable', () async {
-    stubSignIn().thenThrow(fb.FirebaseAuthException(code: 'invalid-credential'));
+    stubSignIn().thenThrow(
+      fb.FirebaseAuthException(code: 'invalid-credential'),
+    );
 
     await expectLater(
       dataSource.login(credentials),

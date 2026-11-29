@@ -58,9 +58,7 @@ void main() {
         ),
       ],
     );
-    when(
-      () => getCards.execute('uid-1'),
-    ).thenAnswer((_) async => <BankCard>[]);
+    when(() => getCards.execute('uid-1')).thenAnswer((_) async => <BankCard>[]);
 
     notifier = DashboardNotifier(
       getUserUseCase: getUser,
@@ -70,8 +68,10 @@ void main() {
     );
   });
 
-  DashboardState? loadedOrNull() =>
-      notifier.state.maybeWhen(loaded: (_, _, _, _, _, _, _) => notifier.state, orElse: () => null);
+  DashboardState? loadedOrNull() => notifier.state.maybeWhen(
+    loaded: (_, _, _, _, _, _, _) => notifier.state,
+    orElse: () => null,
+  );
 
   test('estado inicial', () {
     expect(
@@ -80,28 +80,31 @@ void main() {
     );
   });
 
-  test('loadDashboard carga datos y marca hasMore si la página está llena', () async {
-    final firstPage = List.generate(limit, (i) => _movement('t$i'));
-    when(
-      () => getMovements.call('uid-1', limit, ''),
-    ).thenAnswer((_) async => firstPage);
+  test(
+    'loadDashboard carga datos y marca hasMore si la página está llena',
+    () async {
+      final firstPage = List.generate(limit, (i) => _movement('t$i'));
+      when(
+        () => getMovements.call('uid-1', limit, ''),
+      ).thenAnswer((_) async => firstPage);
 
-    await notifier.loadDashboard('uid-1');
+      await notifier.loadDashboard('uid-1');
 
-    final loaded = loadedOrNull();
-    expect(loaded, isNotNull);
-    loaded!.maybeWhen(
-      loaded: (user, accounts, cards, movements, hasMore, loadingMore, last) {
-        expect(user.email, 'ana@bank.com');
-        expect(accounts, hasLength(1));
-        expect(movements, hasLength(limit));
-        expect(hasMore, isTrue);
-        expect(loadingMore, isFalse);
-        expect(last, 't${limit - 1}');
-      },
-      orElse: () => fail('se esperaba el estado loaded'),
-    );
-  });
+      final loaded = loadedOrNull();
+      expect(loaded, isNotNull);
+      loaded!.maybeWhen(
+        loaded: (user, accounts, cards, movements, hasMore, loadingMore, last) {
+          expect(user.email, 'ana@bank.com');
+          expect(accounts, hasLength(1));
+          expect(movements, hasLength(limit));
+          expect(hasMore, isTrue);
+          expect(loadingMore, isFalse);
+          expect(last, 't${limit - 1}');
+        },
+        orElse: () => fail('se esperaba el estado loaded'),
+      );
+    },
+  );
 
   test('loadDashboard con página incompleta -> hasMore = false', () async {
     when(
@@ -133,9 +136,9 @@ void main() {
     when(
       () => getMovements.call('uid-1', limit, ''),
     ).thenAnswer((_) async => firstPage);
-    when(() => getMovements.call('uid-1', limit, nextTimestamp)).thenAnswer(
-      (_) async => [_movement(nextTimestamp), _movement('tNuevo')],
-    );
+    when(
+      () => getMovements.call('uid-1', limit, nextTimestamp),
+    ).thenAnswer((_) async => [_movement(nextTimestamp), _movement('tNuevo')]);
 
     await notifier.loadDashboard('uid-1');
     await notifier.loadMoreMovements();
@@ -149,25 +152,29 @@ void main() {
     );
   });
 
-  test('si falla "cargar más", el dashboard se conserva y se puede reintentar', () async {
-    final firstPage = List.generate(limit, (i) => _movement('t$i'));
-    when(
-      () => getMovements.call('uid-1', limit, ''),
-    ).thenAnswer((_) async => firstPage);
-    when(
-      () => getMovements.call('uid-1', limit, 't${limit - 1}'),
-    ).thenThrow(Exception('sin red'));
+  test(
+    'si falla "cargar más", el dashboard se conserva y se puede reintentar',
+    () async {
+      final firstPage = List.generate(limit, (i) => _movement('t$i'));
+      when(
+        () => getMovements.call('uid-1', limit, ''),
+      ).thenAnswer((_) async => firstPage);
+      when(
+        () => getMovements.call('uid-1', limit, 't${limit - 1}'),
+      ).thenThrow(Exception('sin red'));
 
-    await notifier.loadDashboard('uid-1');
-    await notifier.loadMoreMovements();
+      await notifier.loadDashboard('uid-1');
+      await notifier.loadMoreMovements();
 
-    notifier.state.maybeWhen(
-      loaded: (_, _, _, movements, hasMore, loadingMore, _) {
-        expect(movements, hasLength(limit));
-        expect(hasMore, isTrue);
-        expect(loadingMore, isFalse);
-      },
-      orElse: () => fail('el estado debe seguir en loaded tras un error al paginar'),
-    );
-  });
+      notifier.state.maybeWhen(
+        loaded: (_, _, _, movements, hasMore, loadingMore, _) {
+          expect(movements, hasLength(limit));
+          expect(hasMore, isTrue);
+          expect(loadingMore, isFalse);
+        },
+        orElse: () =>
+            fail('el estado debe seguir en loaded tras un error al paginar'),
+      );
+    },
+  );
 }

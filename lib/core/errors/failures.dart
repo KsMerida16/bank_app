@@ -50,3 +50,6 @@ final class ServerFailure extends Failure {
 final class UnknownFailure extends Failure {
   const UnknownFailure(super.message, {super.cause});
 }
+final class ValidationFailure extends Failure {
+  const ValidationFailure(super.message, {super.cause});
+}

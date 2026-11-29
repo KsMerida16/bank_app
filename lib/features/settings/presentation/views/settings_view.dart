@@ -16,8 +16,6 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  bool biometricEnabled = true;
-
   Widget sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -60,9 +58,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final c = AppColorsScope.of(context);
     final t = AppLocalizations.of(context)!;
     final bg = _blend(c.surface, Colors.white.withValues(alpha: 0.03));
-    final languageState = ref.watch(
-      languageNotifierProvider,
-    ); 
+    final languageState = ref.watch(languageNotifierProvider);
     final currentLanguageLabel = languageState.locale.languageCode == 'es'
         ? t.spanish
         : t.english;
@@ -124,29 +120,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   t.privatePolicy,
                   routeName: Routes.privacy,
                 ),
-
-                const Divider(color: Colors.white10),
-
                 ListTile(
                   title: Text(
                     t.biometric,
                     style: const TextStyle(color: Colors.white),
-                  ),
-                  trailing: Switch(
-                    value: biometricEnabled,
-                    onChanged: (value) {
-                      setState(() {
-                        biometricEnabled = value;
-                      });
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            value ? t.biometricEnable : t.biometricDisabled,
-                          ),
-                        ),
-                      );
-                    },
                   ),
                 ),
               ],
@@ -154,7 +131,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ],
       ),
-      bottomNavigationBar: const BottomNav(currentIndex: 3),
+      bottomNavigationBar: const BottomNav(currentIndex: 1),
     );
   }
 }

@@ -18,8 +18,15 @@ void main() {
   late MockUsersDataSource usersDataSource;
   late AuthenticationRepositoryImpl repository;
 
-  const credentials = UserPasswordModel(email: 'ana@bank.com', password: 'x1y2z3');
-  final authModel = AuthModel(id: 'uid-1', email: 'ana@bank.com', username: 'Ana');
+  const credentials = UserPasswordModel(
+    email: 'ana@bank.com',
+    password: 'x1y2z3',
+  );
+  final authModel = AuthModel(
+    id: 'uid-1',
+    email: 'ana@bank.com',
+    username: 'Ana',
+  );
 
   setUp(() {
     authDataSource = MockAuthDataSource();
@@ -31,7 +38,9 @@ void main() {
   });
 
   test('login + perfil de Firestore -> User completo', () async {
-    when(() => authDataSource.login(credentials)).thenAnswer((_) async => authModel);
+    when(
+      () => authDataSource.login(credentials),
+    ).thenAnswer((_) async => authModel);
     when(() => usersDataSource.getUser('uid-1')).thenAnswer(
       (_) async => const UserModel(
         username: 'ana',
@@ -45,7 +54,10 @@ void main() {
       ),
     );
 
-    final user = await repository.signInWithEmailAndPassword('ana@bank.com', 'x1y2z3');
+    final user = await repository.signInWithEmailAndPassword(
+      'ana@bank.com',
+      'x1y2z3',
+    );
 
     expect(user.fullName, 'Ana López');
     expect(user.gender, 'female');
@@ -54,21 +66,26 @@ void main() {
   });
 
   test('si el perfil falla, entra con los datos de Firebase Auth', () async {
-    when(() => authDataSource.login(credentials)).thenAnswer((_) async => authModel);
+    when(
+      () => authDataSource.login(credentials),
+    ).thenAnswer((_) async => authModel);
     when(
       () => usersDataSource.getUser(any()),
     ).thenThrow(const PermissionFailure('denied'));
 
-    final user = await repository.signInWithEmailAndPassword('ana@bank.com', 'x1y2z3');
+    final user = await repository.signInWithEmailAndPassword(
+      'ana@bank.com',
+      'x1y2z3',
+    );
 
     expect(user.email, 'ana@bank.com');
     expect(user.name, 'Ana');
   });
 
   test('si el login falla, propaga el AuthFailure', () async {
-    when(
-      () => authDataSource.login(credentials),
-    ).thenThrow(const AuthFailure('Incorrect password', code: 'wrong-password'));
+    when(() => authDataSource.login(credentials)).thenThrow(
+      const AuthFailure('Incorrect password', code: 'wrong-password'),
+    );
 
     await expectLater(
       () => repository.signInWithEmailAndPassword('ana@bank.com', 'x1y2z3'),

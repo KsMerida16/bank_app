@@ -3,7 +3,6 @@ import 'package:bank_app/features/auth/presentation/views/start_screen.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_notifier.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_state.dart';
 import 'package:bank_app/features/dashboard/presentation/views/dashboard_view.dart';
-import 'package:bank_app/features/history/presentation/views/history_page.dart';
 import 'package:bank_app/features/notifications/presentation/views/notifications_page.dart';
 import 'package:bank_app/features/settings/presentation/views/language_view.dart';
 import 'package:bank_app/features/settings/presentation/views/settings_view.dart';
@@ -12,7 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final isLoggedIn = ref.watch(signInRiverpodProvider).logged;
+  final isLoggedIn = ref.watch(
+    signInRiverpodProvider.select((state) => state.logged),
+  );
 
   return GoRouter(
     initialLocation: Routes.startLocation,
@@ -80,11 +81,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: Routes.transfer,
         path: Routes.transferLocation,
         builder: (context, state) => const TransferPage(),
-      ),
-      GoRoute(
-        name: Routes.history,
-        path: Routes.historyLocation,
-        builder: (context, state) => const HistoryPage(),
       ),
       GoRoute(
         name: Routes.settings,

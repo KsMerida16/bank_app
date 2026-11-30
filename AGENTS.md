@@ -5,7 +5,7 @@ Si algo aquí contradice una instrucción puntual del usuario, gana el usuario.
 
 ## Qué es el proyecto
 App bancaria móvil en Flutter (proyecto integrador Acelera TI · Flutter BAM).
-Backend: Firebase (Auth, Firestore, Cloud Messaging). Estado: Riverpod. Navegación: go_router.
+Backend: Firebase (Auth, Firestore, Cloud Messaging) y Cloud Functions en Python (`functions/`) para las operaciones que escriben datos bancarios. Estado: Riverpod. Navegación: go_router.
 
 ## Flujo de trabajo (Spec-Driven Development)
 1. Todo cambio de comportamiento empieza en `specs/NNN-nombre/spec.md` (qué y por qué).
@@ -31,21 +31,37 @@ flutter analyze
 dart format lib test
 flutter test --coverage
 flutter run -t lib/main_dev.dart                            # entorno dev
+# Backend (Python)
+cd functions && pip install -r requirements-dev.txt && pytest -q
+
+# Demostración con emuladores (3 terminales)
+firebase emulators:start --project bankpick-dev
+flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true
+
+# Validación completa antes de un commit (skill del repo, en Claude Code)
+/validar-cambios
 ```
 
 ## Reglas para el agente
 - NUNCA usar `print`; usar `AppLogger` (`lib/core/logging/app_logger.dart`).
 - NUNCA lanzar `Exception('texto')`; lanzar un `Failure` (`lib/core/errors/failures.dart`).
 - NUNCA registrar ni persistir contraseñas, tokens, CVV ni números completos de tarjeta.
+- NUNCA escribir credenciales (correos/contraseñas de prueba, llaves) en el código ni precargarlas en formularios.
 - Todo texto visible al usuario va en `lib/l10n/*.arb` (en y es), no hardcodeado.
 - Imports siempre `package:bank_app/...` (regla `always_use_package_imports`).
 - No editar archivos generados (`*.freezed.dart`, `*.g.dart`, `app_localizations*.dart`).
 - Cada cambio en `domain` o en un notifier debe traer o actualizar tests en `test/`.
 - Cambios de reglas de seguridad en `firestore.rules` requieren revisión humana explícita.
 - Commits con Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `chore: ...`.
+- Todo dato bancario (saldos, movimientos) se escribe SOLO desde Cloud Functions; el cliente no escribe (ver `firestore.rules`).
+- Cambios en `functions/` deben traer pruebas de pytest y pasar el job `functions` del CI.
+- Antes de buscar en el código, consultar el grafo: `graphify query "<pregunta>"`; reconstruirlo tras cambios con `graphify update .`.
 
 ## MCP (Model Context Protocol)
-Servidores MCP recomendados para este repo (ver `.mcp.json`):
-- **Firebase MCP**: consultar proyecto, reglas y colecciones del proyecto `bankpick` en entorno dev.
-- **GitHub MCP**: issues, PRs y revisión de CI.
-Regla: los agentes usan MCP solo contra el entorno **dev**; jamás contra producción.
+Servidores MCP configurados en `.mcp.json`:
+- **Firebase MCP**: consultar proyecto y reglas del proyecto `bankpick-dev` (entorno dev). Verificado en modo solo lectura.
+- **GitHub MCP**: issues, PRs y revisión de CI (requiere autenticación; no se usa por defecto).
+Reglas:
+- Solo contra el entorno **dev**; jamás contra producción.
+- Solo lectura por defecto: no desplegar, crear, actualizar ni borrar sin aprobación humana explícita.
+- Aprobar manualmente cada llamada a una herramienta MCP.

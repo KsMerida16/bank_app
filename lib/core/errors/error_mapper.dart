@@ -1,6 +1,7 @@
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 /// Traduce cualquier excepción de infraestructura a un [Failure] tipado.
 ///
@@ -11,11 +12,31 @@ Failure mapToFailure(Object error, {String? context}) {
   if (error is Failure) return error;
 
   if (error is FirebaseAuthException) {
-    return AuthFailure(
-      _authMessage(error),
-      code: error.code,
-      cause: error,
-    );
+    return AuthFailure(_authMessage(error), code: error.code, cause: error);
+  }
+
+    if (error is FirebaseFunctionsException) {
+    final msg = error.message ?? 'No se pudo completar la operación.';
+    switch (error.code) {
+      case 'unauthenticated':
+        return AuthFailure('Tu sesión expiró. Inicia sesión de nuevo.',
+            code: error.code, cause: error);
+      case 'permission-denied':
+        return PermissionFailure(msg, cause: error);
+      case 'not-found':
+        return NotFoundFailure(msg, cause: error);
+      case 'invalid-argument':
+      case 'failed-precondition':
+        return ValidationFailure(msg, cause: error);
+      case 'unavailable':
+      case 'deadline-exceeded':
+        return NetworkFailure(
+          'Servicio no disponible. Revisa tu conexión e inténtalo de nuevo.',
+          cause: error,
+        );
+      default:
+        return ServerFailure(msg, cause: error);
+    }
   }
 
   if (error is FirebaseException) {
@@ -27,8 +48,10 @@ Failure mapToFailure(Object error, {String? context}) {
           cause: error,
         );
       case 'not-found':
-        return NotFoundFailure('No se encontró la información solicitada.',
-            cause: error);
+        return NotFoundFailure(
+          'No se encontró la información solicitada.',
+          cause: error,
+        );
       case 'unavailable':
       case 'deadline-exceeded':
         return NetworkFailure(

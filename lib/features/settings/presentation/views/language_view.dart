@@ -78,9 +78,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
 
                 return LanguageTile(
                   language: language,
-                  displayName: language.code == 'es'
-                      ? t.spanish
-                      : t.english,
+                  displayName: language.code == 'es' ? t.spanish : t.english,
                   isSelected: state.locale.languageCode == language.code,
                   onTap: () async {
                     await ref

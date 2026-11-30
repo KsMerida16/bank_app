@@ -1,0 +1,13 @@
+{
+  "name": "bankpick-seed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carga usuarios y datos de demostración en BankPick (emuladores o proyecto Firebase)",
+  "scripts": {
+    "dry-run": "node seed.js --dry-run",
+    "seed": "node seed.js --yes"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

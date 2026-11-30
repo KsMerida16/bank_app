@@ -12,9 +12,11 @@ class LoginPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.account_balance,
-                size: 80,
-                color: Theme.of(context).colorScheme.primary),
+            Icon(
+              Icons.account_balance,
+              size: 80,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             const SizedBox(height: 24),
             TextField(
               decoration: InputDecoration(

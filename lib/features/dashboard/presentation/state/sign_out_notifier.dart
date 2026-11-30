@@ -6,9 +6,8 @@ import 'package:riverpod/legacy.dart';
 
 final signOutRiverpodProvider =
     StateNotifierProvider<SignOutNotifier, SignOutState>(
-      (ref) => SignOutNotifier(
-        signOutUseCase: ref.watch(signOutUseCaseProvider),
-      ),
+      (ref) =>
+          SignOutNotifier(signOutUseCase: ref.watch(signOutUseCaseProvider)),
     );
 
 class SignOutNotifier extends StateNotifier<SignOutState> {

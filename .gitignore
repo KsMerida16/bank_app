@@ -46,3 +46,21 @@ app.*.map.json
 
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
+tools/seed/node_modules/
+
+# Archivos que generan los emuladores de Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+
+# Graphify, se versionan solo el reporte, el grafo y la vista; el resto es caché
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/cost.json
+graphify-out/manifest.json
+
+# Ajustes locales de Claude Code que se utilizo para generar graphify
+.claude/settings.local.json
+.claude/settings.json

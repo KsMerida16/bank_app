@@ -17,6 +17,7 @@ import 'package:bank_app/core/users/domain/use_cases/get_user_use_case.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 
 // ── Infraestructura (en tests se sobreescribe con fakes/mocks) ──────────────
 final firebaseAuthProvider = Provider<FirebaseAuth>(
@@ -25,6 +26,10 @@ final firebaseAuthProvider = Provider<FirebaseAuth>(
 
 final firestoreProvider = Provider<FirebaseFirestore>(
   (ref) => FirebaseFirestore.instance,
+);
+
+final firebaseFunctionsProvider = Provider<FirebaseFunctions>(
+  (ref) => FirebaseFunctions.instance,
 );
 
 // ── Users ───────────────────────────────────────────────────────────────────
@@ -67,8 +72,7 @@ final cardsRepositoryProvider = Provider<CardsRepository>(
 );
 
 final getCardsUseCaseProvider = Provider<GetCardsUseCase>(
-  (ref) =>
-      GetCardsUseCase(cardsRepository: ref.watch(cardsRepositoryProvider)),
+  (ref) => GetCardsUseCase(cardsRepository: ref.watch(cardsRepositoryProvider)),
 );
 
 // ── Catalogs ────────────────────────────────────────────────────────────────

@@ -84,5 +84,13 @@
   "welcomeUserFemale": "Hello, Ms. {name}!",
   "unitedStates": "United States",
   "spain": "Spain",
-  "canada": "Canada"
+  "canada": "Canada",
+  "receiveHint": "Share these details to receive a transfer.",
+  "copy": "Copy",
+  "copied": "Account number copied",
+  "noAccounts": "You have no accounts available.",
+  "sendTransfer": "Send transfer",
+  "transferDone": "Transfer completed",
+  "invalidAmount": "Enter a valid amount",
+  "invalidAccount": "Enter the destination account number"
 } 

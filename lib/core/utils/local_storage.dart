@@ -1,7 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorage {
-
   LocalStorage._internal();
 
   factory LocalStorage() {

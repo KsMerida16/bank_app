@@ -15,6 +15,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bank_app/core/environment/emulators.dart';
 
 final _notificationsService = NotificationsService();
 
@@ -22,6 +23,7 @@ Future<void> runProject() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await connectToEmulators();
 
   await Env.initialize();
   await LocalStorage().init();

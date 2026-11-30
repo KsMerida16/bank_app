@@ -46,7 +46,7 @@ Evidencia: `graphify-out/GRAPH_REPORT.md`, `graphify-out/graph.html`, `graphify-
 Configurados en `.mcp.json`: `firebase` y `github`. Por seguridad se habilitan de forma explícita y solo en desarrollo.
 - Evidencia: consulta de solo lectura con el MCP de Firebase contra el proyecto `bankpick-dev`
   (plan Spark, sin facturación). Se usaron 3 herramientas de consulta: "Get Firebase Environment Info",
-  mcp__firebase__firebase_get_project y mcp__firebase__firebase_get_security_rules. Cada llamada se aprobó manualmente.
+  `firebase_get_project` y `firebase_get_security_rules`. Cada llamada se aprobó manualmente.
 - Resultado: el agente confirmó el proyecto activo y devolvió las reglas publicadas de Firestore
   (denegar por defecto, lectura solo del dueño, escrituras bloqueadas), que coinciden con `firestore.rules`.
 - Hallazgo: se detectaron apps registradas de otro proyecto de Firebase (número distinto), ajeno a `bankpick-dev`.
@@ -74,6 +74,7 @@ Captura de su ejecución: `docs/evidencias/skill-validar-cambios.png`.
 - El código generado puede compilar y aun así estar mal: se verifica con pruebas y con ejecución real en emuladores.
 - Los textos generados se revisan para no incluir datos sensibles.
 - El agente puede dar contexto desactualizado; el grafo y la documentación se regeneran tras cambios grandes.
+- Decisiones de diseño, revisión del código y ejecución de pruebas son responsabilidad de la persona autora; el agente propone y la persona valida y aprueba cada cambio.
 
 ## 8. Cómo reproducir
 - Backend: `cd functions && pip install -r requirements-dev.txt && pytest -q`.

@@ -44,7 +44,17 @@ Evidencia: `graphify-out/GRAPH_REPORT.md`, `graphify-out/graph.html`, `graphify-
 
 ## 5. MCP
 Configurados en `.mcp.json`: `firebase` y `github`. Por seguridad se habilitan de forma explícita y solo en desarrollo.
-- Pendiente: captura de una consulta real con el MCP de Firebase (por ejemplo, listar colecciones o revisar reglas).
+- Evidencia: consulta de solo lectura con el MCP de Firebase contra el proyecto `bankpick-dev`
+  (plan Spark, sin facturación). Se usaron 3 herramientas de consulta: "Get Firebase Environment Info",
+  mcp__firebase__firebase_get_project y mcp__firebase__firebase_get_security_rules. Cada llamada se aprobó manualmente.
+- Resultado: el agente confirmó el proyecto activo y devolvió las reglas publicadas de Firestore
+  (denegar por defecto, lectura solo del dueño, escrituras bloqueadas), que coinciden con `firestore.rules`.
+- Hallazgo: se detectaron apps registradas de otro proyecto de Firebase (número distinto), ajeno a `bankpick-dev`.
+- Capturas: `docs/evidencias/mcp-firebase-proyecto.png`, `mcp-firebase-reglas.png`, `mcp-firebase-aprobacion.png`.
+- Regla aplicada: solo lectura, solo entorno dev, aprobación manual de cada llamada.
+- Comparación con el archivo local: `firestore.rules` y las reglas publicadas coinciden (53 líneas).
+  Limitación: se comparó el texto devuelto por el MCP, no byte a byte.
+- Captura de la comparación: `docs/evidencias/mcp-firebase-comparacion.png`.
 
 ## 6. Qué se revisó y corrigió a mano
 - Los movimientos se paginaban en orden ascendente y los más recientes no se veían: se cambió a orden descendente y se amplió el tamaño de página.

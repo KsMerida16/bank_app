@@ -56,6 +56,12 @@ Configurados en `.mcp.json`: `firebase` y `github`. Por seguridad se habilitan d
   Limitación: se comparó el texto devuelto por el MCP, no byte a byte.
 - Captura de la comparación: `docs/evidencias/mcp-firebase-comparacion.png`.
 
+## 5.1 Skill propia del repo
+`.claude/skills/validar-cambios/SKILL.md`: ejecuta `flutter analyze`, `flutter test`, `pytest` y `git status`
+en orden, con condición de parada en el primer fallo y alertas de seguridad (credenciales, CVV, cambios en
+`firestore.rules`). Es de solo lectura: no edita ni hace commits. Se invoca con `/validar-cambios`.
+Captura de su ejecución: `docs/evidencias/skill-validar-cambios.png`.
+
 ## 6. Qué se revisó y corrigió a mano
 - Los movimientos se paginaban en orden ascendente y los más recientes no se veían: se cambió a orden descendente y se amplió el tamaño de página.
 - El enrutador se reconstruía en bucle al observar todo el estado de sesión: se limitó con `select`.

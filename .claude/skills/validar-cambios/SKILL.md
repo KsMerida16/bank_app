@@ -12,7 +12,7 @@ Ejecuta cada paso desde la carpeta indicada. Usa comandos que funcionen en Windo
 
 1. **Análisis estático** (raíz del repo): `flutter analyze`
 2. **Pruebas de la app** (raíz del repo): `flutter test`
-3. **Pruebas del backend** (carpeta `functions`): `pytest -q`
+3. **Pruebas del backend** (entra primero a la carpeta `functions`; ejecutar desde otra carpeta provoca la advertencia de `testpaths`): `pytest -q`
    - Si `pytest` no se reconoce, usa el Python del entorno virtual: en Windows `venv\Scripts\python -m pytest -q`; en macOS/Linux `venv/bin/python -m pytest -q`.
 4. **Estado de Git** (raíz del repo): `git status --short`
 

@@ -37,6 +37,9 @@ cd functions && pip install -r requirements-dev.txt && pytest -q
 # Demostración con emuladores (3 terminales)
 firebase emulators:start --project bankpick-dev
 flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true
+
+# Validación completa antes de un commit (skill del repo, en Claude Code)
+/validar-cambios
 ```
 
 ## Reglas para el agente

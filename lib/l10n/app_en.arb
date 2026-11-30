@@ -92,5 +92,7 @@
   "sendTransfer": "Send transfer",
   "transferDone": "Transfer completed",
   "invalidAmount": "Enter a valid amount",
-  "invalidAccount": "Enter the destination account number"
+  "invalidAccount": "Enter the destination account number",
+  "feeInfo": "Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.",
+  "transferDoneWithFee": "Transfer completed. Fee charged: Q {fee}"
 } 

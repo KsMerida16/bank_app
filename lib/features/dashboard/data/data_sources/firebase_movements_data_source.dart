@@ -23,15 +23,25 @@ class FirebaseMovementsDataSource {
     }
   }
 
+  /// Si [productId] viene (número de cuenta o de tarjeta), solo trae los
+  /// movimientos de ese producto; si no, todos los del usuario.
   Future<List<MovementModel>> getMovementsByPage(
     String userId,
     int limit,
-    String timestamp,
-  ) async {
+    String timestamp, {
+    String? productId,
+  }) async {
     try {
-      final baseQuery = _firestore
+      Query<Map<String, dynamic>> query = _firestore
           .collection(AppFirebaseCollections.movements)
-          .where(AppFirebaseKeys.movementsKey, isEqualTo: userId)
+          .where(AppFirebaseKeys.movementsKey, isEqualTo: userId);
+      if (productId != null) {
+        query = query.where(
+          AppFirebaseKeys.movementsProductKey,
+          isEqualTo: productId,
+        );
+      }
+      final baseQuery = query
           .orderBy('timestamp', descending: true)
           .limit(limit);
 

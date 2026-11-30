@@ -278,4 +278,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidAccount => 'Enter the destination account number';
+
+  @override
+  String get feeInfo => 'Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.';
+
+  @override
+  String transferDoneWithFee(Object fee) {
+    return 'Transfer completed. Fee charged: Q $fee';
+  }
 }

@@ -23,7 +23,12 @@ void main() {
       final repository = MockMovementsRepository();
       final page = [_movement('1'), _movement('2')];
       when(
-        () => repository.getMovementsByPage('uid-1', 2, ''),
+        () => repository.getMovementsByPage(
+          'uid-1',
+          2,
+          '',
+          productId: any(named: 'productId'),
+        ),
       ).thenAnswer((_) async => page);
 
       final result = await GetMovsByPageUseCase(
@@ -31,15 +36,42 @@ void main() {
       ).call('uid-1', 2, '');
 
       expect(result, page);
-      verify(() => repository.getMovementsByPage('uid-1', 2, '')).called(1);
+      verify(
+        () => repository.getMovementsByPage('uid-1', 2, '', productId: null),
+      ).called(1);
       verifyNoMoreInteractions(repository);
     },
   );
 
+  test('pasa el producto (cuenta o tarjeta) al repositorio', () async {
+    final repository = MockMovementsRepository();
+    when(
+      () => repository.getMovementsByPage(
+        'uid-1',
+        2,
+        '',
+        productId: any(named: 'productId'),
+      ),
+    ).thenAnswer((_) async => [_movement('1')]);
+
+    await GetMovsByPageUseCase(
+      repository: repository,
+    ).call('uid-1', 2, '', productId: '0001');
+
+    verify(
+      () => repository.getMovementsByPage('uid-1', 2, '', productId: '0001'),
+    ).called(1);
+  });
+
   test('propaga el error del repositorio', () {
     final repository = MockMovementsRepository();
     when(
-      () => repository.getMovementsByPage(any(), any(), any()),
+      () => repository.getMovementsByPage(
+        any(),
+        any(),
+        any(),
+        productId: any(named: 'productId'),
+      ),
     ).thenThrow(Exception('firestore down'));
 
     expect(

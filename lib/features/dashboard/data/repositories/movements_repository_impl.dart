@@ -25,13 +25,15 @@ class MovementsRepositoryImpl implements MovementsRepository {
   Future<List<Movement>> getMovementsByPage(
     String userId,
     int limit,
-    String timestamp,
-  ) async {
+    String timestamp, {
+    String? productId,
+  }) async {
     try {
       final models = await _movementsDataSource.getMovementsByPage(
         userId,
         limit,
         timestamp,
+        productId: productId,
       );
       return models.map((model) => model.toEntity()).toList();
     } catch (e) {

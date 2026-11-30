@@ -75,8 +75,16 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     ref.listen<TransferState>(transferNotifierProvider, (_, next) {
       if (next is TransferSuccess) {
         ref.read(dashboardNotifierProvider.notifier).refreshDashboard();
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(t.transferDone)));
+        final fee = next.receipt.fee;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              fee > 0
+                  ? t.transferDoneWithFee(fee.toStringAsFixed(2))
+                  : t.transferDone,
+            ),
+          ),
+        );
         context.goNamed(Routes.dashboard);
       }
     });
@@ -122,6 +130,11 @@ class _TransferPageState extends ConsumerState<TransferPage> {
             t.enterAmount,
             _amountController,
             const TextInputType.numberWithOptions(decimal: true),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.feeInfo,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           _title(t.note),
           _field(t.optionalNote, _noteController, TextInputType.text),

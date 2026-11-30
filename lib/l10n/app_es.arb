@@ -93,5 +93,7 @@
   "sendTransfer": "Enviar transferencia",
   "transferDone": "Transferencia realizada",
   "invalidAmount": "Ingresa un monto válido",
-  "invalidAccount": "Ingresa el número de cuenta de destino"
+  "invalidAccount": "Ingresa el número de cuenta de destino",
+  "feeInfo": "Comisión: 1 % en transferencias a terceros desde Q 500.00 (máximo Q 50.00). Por debajo de Q 500.00 y entre tus cuentas no se cobra.",
+  "transferDoneWithFee": "Transferencia realizada. Comisión cobrada: Q {fee}"
 }

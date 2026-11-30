@@ -19,7 +19,14 @@ void main() {
   });
 
   test('convierte modelos a entidades de dominio', () async {
-    when(() => dataSource.getMovementsByPage('uid-1', 2, '')).thenAnswer(
+    when(
+      () => dataSource.getMovementsByPage(
+        'uid-1',
+        2,
+        '',
+        productId: any(named: 'productId'),
+      ),
+    ).thenAnswer(
       (_) async => const [
         MovementModel(
           date: '2026-01-01',
@@ -41,7 +48,14 @@ void main() {
   });
 
   test('traduce errores de Firestore a Failure tipado', () async {
-    when(() => dataSource.getMovementsByPage(any(), any(), any())).thenThrow(
+    when(
+      () => dataSource.getMovementsByPage(
+        any(),
+        any(),
+        any(),
+        productId: any(named: 'productId'),
+      ),
+    ).thenThrow(
       FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
     );
 
@@ -49,5 +63,22 @@ void main() {
       repository.getMovementsByPage('uid-1', 2, ''),
       throwsA(isA<PermissionFailure>()),
     );
+  });
+
+  test('reenvía el producto al data source', () async {
+    when(
+      () => dataSource.getMovementsByPage(
+        any(),
+        any(),
+        any(),
+        productId: any(named: 'productId'),
+      ),
+    ).thenAnswer((_) async => const []);
+
+    await repository.getMovementsByPage('uid-1', 2, '', productId: '0001');
+
+    verify(
+      () => dataSource.getMovementsByPage('uid-1', 2, '', productId: '0001'),
+    ).called(1);
   });
 }

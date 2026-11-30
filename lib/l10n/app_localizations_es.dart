@@ -278,4 +278,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get invalidAccount => 'Ingresa el número de cuenta de destino';
+
+  @override
+  String get feeInfo => 'Comisión: 1 % en transferencias a terceros desde Q 500.00 (máximo Q 50.00). Por debajo de Q 500.00 y entre tus cuentas no se cobra.';
+
+  @override
+  String transferDoneWithFee(Object fee) {
+    return 'Transferencia realizada. Comisión cobrada: Q $fee';
+  }
 }

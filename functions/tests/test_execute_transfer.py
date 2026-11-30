@@ -140,3 +140,52 @@ def test_origen_inexistente(store):
         main._execute_transfer("uid-1", "0000000000", "2000002222", Decimal("10"), "")
     assert info.value.code == "not-found"
     assert store["movs"] == {}
+
+
+def test_bajo_el_umbral_no_hay_comision(store):
+    result = main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("499.99"), "")
+
+    assert result["fee"] == 0.0
+    assert store["accounts"]["acc-1"]["balance"] == 0.01
+    assert len(store["movs"]) == 2
+
+
+def test_transferencia_a_terceros_cobra_comision(store):
+    store["accounts"]["acc-1"]["balance"] = 5000.0
+    result = main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("1000"), "")
+
+    assert result["fee"] == 10.0
+    assert result["newBalance"] == 3990.0  # 5000 - 1000 - 10
+    assert store["accounts"]["acc-1"]["balance"] == 3990.0
+    assert store["accounts"]["acc-2"]["balance"] == 1100.0  # recibe solo el monto
+    fees = [m for m in store["movs"].values() if m["category"] == "Fee"]
+    assert len(fees) == 1
+    assert fees[0]["amount"] == 10.0
+    assert fees[0]["user_id"] == "uid-1"
+    assert fees[0]["product_id"] == "1000001111"
+    products = sorted(m["product_id"] for m in store["movs"].values())
+    assert products == ["1000001111", "1000001111", "2000002222"]
+    assert len(store["movs"]) == 3
+
+
+def test_entre_cuentas_propias_no_hay_comision(store):
+    store["accounts"]["acc-1"]["balance"] = 5000.0
+    store["accounts"]["acc-3"] = {
+        "user_id": "uid-1", "number": "1000003333", "currency": "GTQ", "balance": 0.0,
+    }
+    result = main._execute_transfer("uid-1", "1000001111", "1000003333", Decimal("1000"), "")
+
+    assert result["fee"] == 0.0
+    assert store["accounts"]["acc-1"]["balance"] == 4000.0
+    assert store["accounts"]["acc-3"]["balance"] == 1000.0
+    assert len(store["movs"]) == 2
+
+
+def test_el_saldo_debe_cubrir_la_comision(store):
+    # 998 + comisión 9.98 = 1007.98 > 1000: no se escribe nada.
+    store["accounts"]["acc-1"]["balance"] = 1000.0
+    with pytest.raises(rules.TransferError) as info:
+        main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("998"), "")
+    assert info.value.code == "failed-precondition"
+    assert store["accounts"]["acc-1"]["balance"] == 1000.0
+    assert store["movs"] == {}

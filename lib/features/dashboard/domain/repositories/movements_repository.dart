@@ -5,6 +5,7 @@ abstract class MovementsRepository {
   Future<List<Movement>> getMovementsByPage(
     String userId,
     int limit,
-    String timestamp,
-  );
+    String timestamp, {
+    String? productId,
+  });
 }

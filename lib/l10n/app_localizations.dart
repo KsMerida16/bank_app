@@ -628,6 +628,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the destination account number'**
   String get invalidAccount;
+
+  /// No description provided for @feeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.'**
+  String get feeInfo;
+
+  /// No description provided for @transferDoneWithFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed. Fee charged: Q {fee}'**
+  String transferDoneWithFee(Object fee);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

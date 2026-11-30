@@ -85,7 +85,7 @@ void main() {
     () async {
       final firstPage = List.generate(limit, (i) => _movement('t$i'));
       when(
-        () => getMovements.call('uid-1', limit, ''),
+        () => getMovements.call('uid-1', limit, '', productId: '0001'),
       ).thenAnswer((_) async => firstPage);
 
       await notifier.loadDashboard('uid-1');
@@ -108,7 +108,7 @@ void main() {
 
   test('loadDashboard con página incompleta -> hasMore = false', () async {
     when(
-      () => getMovements.call('uid-1', limit, ''),
+      () => getMovements.call('uid-1', limit, '', productId: '0001'),
     ).thenAnswer((_) async => [_movement('t0')]);
 
     await notifier.loadDashboard('uid-1');
@@ -134,10 +134,10 @@ void main() {
     final firstPage = List.generate(limit, (i) => _movement('t$i'));
     final nextTimestamp = 't${limit - 1}';
     when(
-      () => getMovements.call('uid-1', limit, ''),
+      () => getMovements.call('uid-1', limit, '', productId: '0001'),
     ).thenAnswer((_) async => firstPage);
     when(
-      () => getMovements.call('uid-1', limit, nextTimestamp),
+      () => getMovements.call('uid-1', limit, nextTimestamp, productId: '0001'),
     ).thenAnswer((_) async => [_movement(nextTimestamp), _movement('tNuevo')]);
 
     await notifier.loadDashboard('uid-1');
@@ -157,10 +157,10 @@ void main() {
     () async {
       final firstPage = List.generate(limit, (i) => _movement('t$i'));
       when(
-        () => getMovements.call('uid-1', limit, ''),
+        () => getMovements.call('uid-1', limit, '', productId: '0001'),
       ).thenAnswer((_) async => firstPage);
       when(
-        () => getMovements.call('uid-1', limit, 't${limit - 1}'),
+        () => getMovements.call('uid-1', limit, 't${limit - 1}', productId: '0001'),
       ).thenThrow(Exception('sin red'));
 
       await notifier.loadDashboard('uid-1');
@@ -177,4 +177,67 @@ void main() {
       );
     },
   );
+
+  test(
+    'selectProduct recarga solo los movimientos del producto elegido',
+    () async {
+      when(
+        () => getMovements.call('uid-1', limit, '', productId: '0001'),
+      ).thenAnswer((_) async => [_movement('a1')]);
+      when(
+        () => getMovements.call('uid-1', limit, '', productId: '0002'),
+      ).thenAnswer((_) async => [_movement('b1'), _movement('b2')]);
+
+      await notifier.loadDashboard('uid-1');
+      await notifier.selectProduct('0002');
+
+      notifier.state.maybeWhen(
+        loaded: (_, _, _, movements, hasMore, loadingMore, last) {
+          expect(movements.map((m) => m.timestamp), ['b1', 'b2']);
+          expect(hasMore, isFalse);
+          expect(loadingMore, isFalse);
+          expect(last, 'b2');
+        },
+        orElse: () => fail('se esperaba el estado loaded'),
+      );
+      verify(
+        () => getMovements.call('uid-1', limit, '', productId: '0002'),
+      ).called(1);
+    },
+  );
+
+  test('selectProduct con el producto ya seleccionado no consulta de nuevo', () async {
+    when(
+      () => getMovements.call('uid-1', limit, '', productId: '0001'),
+    ).thenAnswer((_) async => [_movement('a1')]);
+
+    await notifier.loadDashboard('uid-1');
+    await notifier.selectProduct('0001');
+
+    verify(
+      () => getMovements.call('uid-1', limit, '', productId: '0001'),
+    ).called(1);
+  });
+
+  test('si hay tarjetas, la primera selección es la tarjeta', () async {
+    when(() => getCards.execute('uid-1')).thenAnswer(
+      (_) async => const <BankCard>[
+        BankCard(
+          cardUserId: 'uid-1',
+          cardNumber: '**** 4242',
+          cardHolderName: 'ANA',
+          expirationDate: '12/29',
+        ),
+      ],
+    );
+    when(
+      () => getMovements.call('uid-1', limit, '', productId: '**** 4242'),
+    ).thenAnswer((_) async => [_movement('c1')]);
+
+    await notifier.loadDashboard('uid-1');
+
+    verify(
+      () => getMovements.call('uid-1', limit, '', productId: '**** 4242'),
+    ).called(1);
+  });
 }

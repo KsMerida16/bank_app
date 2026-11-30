@@ -106,12 +106,15 @@ function buildDocsForUser(user, uid, index) {
     },
   );
 
+  // Enmascarado a propósito: nunca guardar PAN completo ni CVV.
+  const cardNumber = `**** **** **** ${4242 + index}`;
+  const accountNumbers = [docs.accounts[0].data.number, docs.accounts[1].data.number];
+
   docs.cards.push({
     id: `${uid}_card_1`,
     data: {
       user_id: uid,
-      // Enmascarado a propósito: nunca guardar PAN completo ni CVV.
-      card_number: `**** **** **** ${4242 + index}`,
+      card_number: cardNumber,
       card_name: `${user.firstName} ${user.lastName}`.toUpperCase(),
       card_expiration: '12/29',
     },
@@ -135,6 +138,12 @@ function buildDocsForUser(user, uid, index) {
         type: tpl.sign === '+' ? 'Crédito' : 'Débito',
         sign: tpl.sign,
         category: tpl.category,
+        // Producto del carrusel: las compras van a la tarjeta y las
+        // transferencias a una de las cuentas.
+        product_id:
+          tpl.category === 'Transfer'
+            ? accountNumbers[Math.floor(rand() * accountNumbers.length)]
+            : cardNumber,
       },
     });
   }

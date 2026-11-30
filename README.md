@@ -7,10 +7,10 @@ App bancaria móvil en Flutter con Firebase.
 | UI | Flutter 3.x, Material 3, tema claro/oscuro, i18n es/en |
 | Estado | Riverpod |
 | Navegación | go_router (rutas protegidas) |
-| Backend | Firebase Auth, Firestore, Cloud Messaging |
+| Backend | Firebase Auth, Firestore, Cloud Messaging · Cloud Functions en Python (`functions/`) |
 | Arquitectura | Clean Architecture + modularización por feature |
-| Calidad | mocktail, flutter_test, GitHub Actions |
-| IA | Spec-Driven Development (`specs/`), `AGENTS.md`, MCP (`.mcp.json`) |
+| Calidad | mocktail, flutter_test, pytest, GitHub Actions |
+| IA | Spec-Driven Development (`specs/`), `AGENTS.md`, Graphify, MCP (`.mcp.json`), skill `/validar-cambios` |
 
 ## Ejecutar
 ```bash
@@ -39,6 +39,37 @@ CI (`.github/workflows/ci.yml`) ejecuta análisis y tests en cada push/PR y comp
 - [Guía de sustentación](docs/SUSTENTACION.md)
 - [Specs (SDD)](specs/) · [Constitución](specs/constitution.md) · [AGENTS.md](AGENTS.md)
 - [Documentación Sprint 4](doc/sprint4/Sprint4-Documentation.md)
+- [Uso de IA y agentes](docs/IA.md) · [Evidencias](docs/evidencias/)
+- [Seed de datos demo](tools/seed/)
+
+## Backend de transferencias y demostración con emuladores
+Las transferencias las ejecuta la Cloud Function `transfer_funds` (Python), que valida la sesión y las reglas
+de negocio y mueve el dinero en una transacción atómica. El cliente no puede escribir saldos ni movimientos
+(`firestore.rules`). Como desplegar funciones requiere plan Blaze, la demostración usa los emuladores de Firebase.
+
+Requisitos: Firebase CLI, Java 21+, Python 3.13 (entorno virtual en `functions/venv`), Node.js.
+
+```bash
+# Una sola vez
+cd functions && python -m venv venv && venv/Scripts/pip install -r requirements.txt   # Windows
+```
+
+1. **Emuladores** (terminal 1): `firebase emulators:start --project bankpick-dev`
+2. **Datos demo** (terminal 2, en `tools/seed`; elige tu propia contraseña de 8+ caracteres, no se guarda en el repo):
+   ```powershell
+   $env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8085"
+   $env:FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
+   $env:GCLOUD_PROJECT="bankpick-dev"
+   $env:SEED_PASSWORD="<tu contraseña>"
+   npm install
+   node seed.js --yes
+   ```
+3. **App** (terminal 3): `flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true`
+   (en un celular físico agrega `--dart-define=EMULATOR_HOST=<IP de tu PC>`).
+
+Usuarios demo: `ana.demo@example.com` y `carlos.demo@example.com`. Prueba: Ana transfiere a la cuenta
+`10100001112` de Carlos; el saldo y los movimientos se actualizan en ambas cuentas.
+Pruebas del backend: `cd functions && pytest -q`.
 
 ## Flujo de ramas y versionado
 - `master` protegida; trabajo en `feature/*`, `fix/*`, `chore/*` y Pull Request con CI verde.

@@ -2,17 +2,23 @@
 
 Estado: ✅ evidencia en el repo · 🟡 parcial · 🔴 pendiente
 
-| Competencia (peso) | Estado | Evidencia / pendiente |
-|---|---|---|
-| Arquitectura Mobile (4) | ✅/🟡 | Capas por feature, DI con providers (sin `?? Impl()`), `docs/ARCHITECTURE.md`. Pendiente: entidades puras para cuentas/tarjetas. |
-| Manejo de Estado (3) | 🟡 | Riverpod; estados sellados de login; freezed en dashboard. Pendiente: `Notifier` moderno, `loadMoreError`. |
-| UI/UX y Responsividad (2) | 🟡 | Temas claro/oscuro, l10n es/en. Pendiente: dividir vistas gigantes, `themeMode` configurable. |
-| Integración Backend (4) | ✅/🟡 | Firebase Auth/Firestore/FCM tras data sources y repos; `Failure` sellado + `mapToFailure`; `ApiClient` Dio tipado. Pendiente: validación de respuestas de backend REST. |
-| Seguridad y Autenticación (3) | 🟡 | Sin credenciales en logs, `firestore.rules`, rutas protegidas. Pendiente: sin CVV/PAN, restaurar sesión, perfil por uid. |
-| Modularización y Escalabilidad (4) | 🟡 | Features + `core/`. Pendiente: extraer paquetes, mover dominios de `core/`. |
-| Calidad de Código (4) | 🟡 | `AppLogger`, `flutter analyze` limpio, código muerto eliminado, sin `Exception(String)`. Pendiente: partir archivos grandes, l10n completo. |
-| Testing y Calidad (2) | 🟡 | Tests de use cases, repositorios, data source, mapper de errores, DI, notifiers y widget + CI con cobertura. Pendiente: medir y ampliar cobertura (>50%), widget tests de pantallas. |
-| DevOps y CI/CD (2) | ✅/🟡 | GitHub Actions (analyze, test, APK), ramas/PRs, Conventional Commits. Pendiente: tags, distribución. |
-| Uso de IA (1) | 🟡 | `AGENTS.md`, `specs/` (SDD), `.mcp.json`. Pendiente: grafo Graphify, bitácora de prompts. |
-| Performance (2) | 🟡 | Paginación con cursor. Pendiente: caché, medición (DevTools), lazy lists. |
-| Sustentación Técnica (4) | 🟡 | `docs/SUSTENTACION.md`. Pendiente: ensayar. |
+| Competencia (peso) | Estado | Evidencia | Pendiente |
+|---|---|---|---|
+| Arquitectura Mobile (4) | ✅ | Capas por feature (`data/domain/presentation`), DI con providers (sin `?? Impl()`), entidades de dominio puras (`Account`, `BankCard`, `User`) con mappers, `docs/ARCHITECTURE.md`. Feature de transferencias completa: `lib/features/transfers/`. Grafo sin ciclos de importación (`graphify-out/GRAPH_REPORT.md`). | Mover `core/accounts` y `core/users` a features o paquetes. |
+| Manejo de Estado (3) | 🟡 | Riverpod; estados sellados en login y transferencias (`idle/loading/success/error`); freezed en dashboard; error de paginación no tumba el dashboard. | Migrar `StateNotifier` a `Notifier`; quitar `as dynamic` en `loadMoreMovements`. |
+| UI/UX y Responsividad (2) | 🟡 | Temas claro/oscuro, l10n es/en, dashboard dividido en widgets, botones sin función eliminados, formulario de transferencia con validación y estados de carga/error. | `themeMode` configurable; mensajes del servidor traducidos; movimientos por cuenta. |
+| Integración Backend (4) | ✅ | Firebase Auth/Firestore/FCM tras data sources y repos; Cloud Function en Python (`functions/`) con transacción atómica; `Failure` sellado + `mapToFailure` (incluye `FirebaseFunctionsException`); demostración con emuladores. Spec: `specs/005-transferencias/`. | Idempotencia por clave de operación; despliegue real requiere plan Blaze. |
+| Seguridad y Autenticación (3) | ✅ | Reglas Firestore "denegar por defecto" y **verificadas en el proyecto publicado con MCP**; escrituras solo desde Cloud Functions; sin CVV/PAN completo; sesión restaurada; rutas protegidas; llaves restringidas por paquete y SHA-1; HTTP sin cifrar solo en debug; números enmascarados en movimientos; sin credenciales en código ni logs. | Revisar y retirar capturas antiguas de documentación con datos sensibles. |
+| Modularización y Escalabilidad (4) | 🟡 | Features + `core/`; backend aislado en `functions/`; reglas de negocio puras y testeables (`transfer_rules.py`). | Extraer paquetes por feature (monorepo/melos). |
+| Calidad de Código (4) | ✅ | `flutter analyze` sin problemas, `AppLogger`, sin `Exception(String)`, errores tipados, Conventional Commits, skill `validar-cambios`. | Formatear todo con `dart format` y endurecer el CI. |
+| Testing y Calidad (2) | ✅/🟡 | 47 pruebas Flutter (use cases, repositorios, mappers, notifiers, DI, widget) + 29 pruebas pytest del backend; CI con cobertura (`coverage-lcov`). | Medir el porcentaje de cobertura; pruebas de widget del formulario de transferencia. |
+| DevOps y CI/CD (2) | ✅ | GitHub Actions con 3 jobs (analyze+test+cobertura, backend pytest, APK dev en `master`), Flutter fijado en 3.44.1, ramas y PR, Conventional Commits. | Tag `v1.0.0` y publicar el APK. |
+| Uso de IA (1) | ✅ | `AGENTS.md`, `CLAUDE.md`, `specs/` (SDD, 5 specs + constitución), Graphify (`graphify-out/`), MCP de Firebase verificado en solo lectura, skill propia `/validar-cambios`. Detalle en `docs/IA.md`. | — |
+| Performance (2) | 🟡 | Paginación con cursor y orden descendente (recientes primero), página de 10, índice compuesto en `firestore.indexes.json`. | Medir con DevTools y documentarlo; caché de catálogos. |
+| Sustentación Técnica (4) | 🟡 | `docs/SUSTENTACION.md` con guion de demostración. | Ensayar. |
+
+## Cómo se demuestra cada punto en vivo
+1. Transferencia real con emuladores (ver README, "Demostración").
+2. `/validar-cambios` en Claude Code (analyze + test + pytest).
+3. `graphify-out/graph.html` y `graphify query "como fluye una transferencia"`.
+4. Evidencias en `docs/evidencias/`.

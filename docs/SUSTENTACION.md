@@ -30,3 +30,25 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 - ¿Qué harías diferente? (DI con providers, `Failure` tipado, perfil por uid, no guardar CVV, paquetes por feature.)
 - ¿Mayor reto? (coordinar capas y FCM en background; paginación con cursor.)
 - ¿Cómo escalarías en BAM? (feature flags, observabilidad, backend para operaciones, pipelines por entorno.)
+
+
+## Guion de demostración (3 minutos)
+1. **(30 s) Qué es y cómo está hecho.** App bancaria Flutter con Clean Architecture por feature; el backend
+   de transferencias es una Cloud Function en Python. Mostrar `docs/ARCHITECTURE.md` o el grafo (`graph.html`).
+2. **(60 s) Transferencia en vivo (emuladores).** Entrar como Ana, transferir a la cuenta de Carlos, ver el saldo
+   actualizado y el movimiento nuevo arriba. Mostrar en el panel del emulador (localhost:4000) los dos movimientos
+   creados.
+3. **(30 s) Seguridad.** Probar un monto mayor al saldo (error controlado). Explicar: el cliente no escribe datos
+   bancarios, las reglas niegan todo por defecto, validación y transacción en el servidor, números enmascarados.
+4. **(30 s) Calidad y CI.** Mostrar GitHub Actions en verde (analyze, test, pytest) y `/validar-cambios`.
+5. **(30 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
+   (reglas publicadas = `firestore.rules`). Decir qué se revisó a mano (ver `docs/IA.md`, sección 6).
+
+### Respuestas cortas que conviene tener listas
+- **¿Por qué una Cloud Function y no escribir desde la app?** Porque el cliente no es confiable: el servidor valida
+  sesión, dueño, moneda y saldo, y la transacción evita estados a medias.
+- **¿Por qué emuladores?** El despliegue de funciones requiere plan Blaze; el emulador reproduce el mismo flujo.
+- **¿Qué haría después?** Idempotencia por clave de operación, movimientos por cuenta (`account_number`),
+  mensajes de error por código y traducidos, y paquetes por feature.
+- **¿Qué hace la IA y qué haces tú?** El agente propone; yo defino el diseño, reviso el código, ejecuto las
+  pruebas y apruebo cada cambio.

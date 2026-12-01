@@ -42,7 +42,10 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 3. **(30 s) Seguridad.** Probar un monto mayor al saldo (error controlado). Explicar: el cliente no escribe datos
    bancarios, las reglas niegan todo por defecto, validación y transacción en el servidor, números enmascarados.
 4. **(30 s) Calidad y CI.** Mostrar GitHub Actions en verde (analyze, test, pytest) y `/validar-cambios`.
-5. **(30 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
+5. **(30 s) Asistente y notificaciones.** Abrir "Asistente", consultar saldo y transferir paso a paso con confirmación;
+   mostrar la notificación local y el elemento en la pantalla de notificaciones. Mencionar el tope de Q 5,000 y que
+   el servidor valida igual.
+6. **(30 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
    (reglas publicadas = `firestore.rules`). Decir qué se revisó a mano (ver `docs/IA.md`, sección 6).
 
 ### Respuestas cortas que conviene tener listas
@@ -58,6 +61,20 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
   tarjeta) y la consulta usa un índice compuesto `user_id + product_id + timestamp`.
 - **¿Por qué las favoritas sí se escriben desde el cliente?** Son preferencias del usuario, no datos bancarios;
   las reglas limitan la escritura al dueño y validan alias y número. Transferir sigue pasando por la Cloud Function.
+- **¿Qué pasa si se pierde la respuesta de una transferencia y el usuario reintenta?** Cada transferencia lleva un
+  identificador de operación. El servidor lo guarda en la misma transacción: si llega otra vez con los mismos datos,
+  devuelve el resultado original sin mover dinero; con datos distintos, lo rechaza. Un intento fallido no consume el
+  identificador.
+- **¿Por qué el asistente no usa un LLM?** Porque los pasos se pueden dibujar de antemano: un workflow es más
+  predecible, barato y fácil de probar. Un LLM necesita llave de API y un backend propio; queda como hoja de ruta
+  con las mismas defensas (confirmación humana, tope de monto, reglas en el servidor, evals).
+- **¿Cómo evitan que el asistente haga algo no autorizado?** Defensa en capas: botones y validación de entrada,
+  confirmación humana (L1), tope de monto (E1), derivación tras dos fallos (E2) y validación final en la Cloud
+  Function. Lo escrito por el usuario es un dato, nunca una instrucción; hay pruebas para ese caso.
+- **¿Cómo lo probaron?** Casos fijos tipo evals, con el caso de texto malicioso repetido, en
+  `test/features/transfers/assistant_controller_test.dart` y `docs/ASISTENTE-EVALS.md`.
+- **¿Qué notificaciones envía la app?** Al completar una transferencia: notificación local y registro en la pantalla
+  de notificaciones, sin datos sensibles. Avisar al destinatario requiere FCM desde el servidor.
 - **¿Qué haría después?** Idempotencia por clave de operación, mensajes de error por código y traducidos,
   asistente guiado para usuarios mayores (el bot con LLM queda como hoja de ruta: requiere backend y llave de API),
   y paquetes por feature.

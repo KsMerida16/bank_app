@@ -1,4 +1,6 @@
 import 'package:bank_app/features/settings/domain/entities/language_entity.dart';
+import 'package:bank_app/theme/colors_scope.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:flutter/material.dart';
 
 class LanguageTile extends StatelessWidget {
@@ -28,6 +30,7 @@ class LanguageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorsScope.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -38,10 +41,10 @@ class LanguageTile extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1F38),
+            color: cardFill(context),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isSelected ? const Color(0xFF006FFD) : Colors.transparent,
+              color: isSelected ? c.primary : Colors.transparent,
               width: 2,
             ),
           ),
@@ -54,8 +57,8 @@ class LanguageTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   displayName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: c.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                   ),
@@ -65,10 +68,10 @@ class LanguageTile extends StatelessWidget {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 child: isSelected
-                    ? const Icon(
+                    ? Icon(
                         Icons.check_circle,
-                        key: ValueKey(1),
-                        color: Color(0xFF006FFD),
+                        key: const ValueKey(1),
+                        color: c.primary,
                         size: 28,
                       )
                     : const SizedBox(key: ValueKey(2)),

@@ -2,6 +2,7 @@ import 'dart:ui' as ui show FontFeature;
 import 'package:bank_app/features/dashboard/presentation/widgets/color_utils.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/app_colors.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:flutter/material.dart';
 
 class CreditCard extends StatelessWidget {
@@ -27,7 +28,8 @@ class CreditCard extends StatelessWidget {
       Colors.white.withValues(alpha: 0.02),
     );
     final t = AppLocalizations.of(context)!;
-    final grad = LinearGradient(
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final darkGrad = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
@@ -35,6 +37,7 @@ class CreditCard extends StatelessWidget {
         c.primary.withValues(alpha: 0.85),
       ],
     );
+    final grad = isLight ? opaqueProductGradient(c) : darkGrad;
 
     return Container(
       height: 190,

@@ -17,6 +17,7 @@ class TransfersRepositoryImpl implements TransfersRepository {
         toAccountNumber: request.toAccountNumber,
         amount: request.amount,
         note: request.note,
+        operationId: request.operationId,
       );
       return TransferReceipt(
         newBalance: (data['newBalance'] as num).toDouble(),

@@ -207,3 +207,36 @@ def test_los_movimientos_quedan_ligados_a_su_cuenta():
     assert debit["product_id"] == SOURCE["number"]
     assert credit["product_id"] == DEST["number"]
     assert fee["product_id"] == SOURCE["number"]
+
+
+def test_operation_id_opcional_y_valido():
+    assert rules.clean_operation_id(None) is None
+    assert rules.clean_operation_id("") is None
+    assert rules.clean_operation_id(" op-0123456789abcdef ") == "op-0123456789abcdef"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["corto", "con espacios 0123456789", "x" * 65, 12345, "id;drop 0123456789"],
+)
+def test_operation_id_invalido(bad):
+    with pytest.raises(rules.TransferError) as info:
+        rules.clean_operation_id(bad)
+    assert info.value.code == "invalid-argument"
+    assert info.value.reason == "operation_invalid"
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        (None, "amount_invalid"),
+        ("abc", "amount_invalid"),
+        ("0", "amount_positive"),
+        ("1.234", "amount_decimals"),
+        ("99999999", "amount_max"),
+    ],
+)
+def test_errores_de_monto_traen_motivo(raw, expected):
+    with pytest.raises(rules.TransferError) as info:
+        rules.parse_amount(raw)
+    assert info.value.reason == expected

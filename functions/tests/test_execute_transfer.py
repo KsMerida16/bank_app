@@ -91,6 +91,7 @@ def store(monkeypatch):
             "acc-2": {"user_id": "uid-2", "number": "2000002222", "currency": "GTQ", "balance": 100.0},
         },
         "movs": {},
+        "operations": {},
     }
     db = FakeDb(data)
     monkeypatch.setattr(main.firestore, "client", lambda: db)
@@ -189,3 +190,80 @@ def test_el_saldo_debe_cubrir_la_comision(store):
     assert info.value.code == "failed-precondition"
     assert store["accounts"]["acc-1"]["balance"] == 1000.0
     assert store["movs"] == {}
+
+
+OP_ID = "op-0123456789abcdef"
+
+
+def test_misma_operacion_no_se_repite(store):
+    first = main._execute_transfer(
+        "uid-1", "1000001111", "2000002222", Decimal("100"), "", OP_ID
+    )
+    second = main._execute_transfer(
+        "uid-1", "1000001111", "2000002222", Decimal("100"), "", OP_ID
+    )
+
+    assert "duplicate" not in first
+    assert second["duplicate"] is True
+    assert second["reference"] == first["reference"]
+    assert second["newBalance"] == first["newBalance"]
+    assert store["accounts"]["acc-1"]["balance"] == 400.0  # solo se descontó una vez
+    assert store["accounts"]["acc-2"]["balance"] == 200.0
+    assert len(store["movs"]) == 2
+    assert len(store["operations"]) == 1
+
+
+def test_mismo_identificador_con_otros_datos_se_rechaza(store):
+    main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("100"), "", OP_ID)
+
+    with pytest.raises(rules.TransferError) as info:
+        main._execute_transfer(
+            "uid-1", "1000001111", "2000002222", Decimal("200"), "", OP_ID
+        )
+
+    assert info.value.code == "already-exists"
+    assert info.value.reason == "operation_conflict"
+    assert store["accounts"]["acc-1"]["balance"] == 400.0
+
+
+def test_un_fallo_no_consume_el_identificador(store):
+    with pytest.raises(rules.TransferError):
+        main._execute_transfer(
+            "uid-1", "1000001111", "2000002222", Decimal("999"), "", OP_ID
+        )
+    assert store["operations"] == {}
+
+    result = main._execute_transfer(
+        "uid-1", "1000001111", "2000002222", Decimal("100"), "", OP_ID
+    )
+    assert result["ok"] is True
+    assert store["accounts"]["acc-1"]["balance"] == 400.0
+
+
+def test_sin_identificador_funciona_como_antes(store):
+    main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("10"), "")
+    main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("10"), "")
+
+    assert store["accounts"]["acc-1"]["balance"] == 480.0
+    assert store["operations"] == {}
+
+
+def test_el_identificador_es_por_usuario(store):
+    store["accounts"]["acc-2"]["balance"] = 500.0
+    main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("10"), "", OP_ID)
+    result = main._execute_transfer(
+        "uid-2", "2000002222", "1000001111", Decimal("10"), "", OP_ID
+    )
+
+    assert "duplicate" not in result
+    assert len(store["operations"]) == 2
+
+
+def test_los_errores_de_negocio_traen_un_motivo_estable(store):
+    with pytest.raises(rules.TransferError) as info:
+        main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("999"), "")
+    assert info.value.reason == "insufficient_funds"
+
+    with pytest.raises(rules.TransferError) as info:
+        main._execute_transfer("uid-1", "1000001111", "9999999999", Decimal("10"), "")
+    assert info.value.reason == "dest_not_found"

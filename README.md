@@ -40,6 +40,7 @@ CI (`.github/workflows/ci.yml`) ejecuta análisis y tests en cada push/PR y comp
 - [Specs (SDD)](specs/) · [Constitución](specs/constitution.md) · [AGENTS.md](AGENTS.md)
 - [Documentación Sprint 4](doc/sprint4/Sprint4-Documentation.md)
 - [Uso de IA y agentes](docs/IA.md) · [Evidencias](docs/evidencias/)
+- [Evals del asistente guiado](docs/ASISTENTE-EVALS.md) · [Rendimiento](docs/PERFORMANCE.md)
 - [Seed de datos demo](tools/seed/)
 
 ## Backend de transferencias y demostración con emuladores
@@ -81,6 +82,16 @@ Pruebas del backend: `cd functions && pytest -q`.
 - **Cuentas favoritas**: se guarda una cuenta destino con alias (estrella junto al campo), se reutiliza con un
   toque y se elimina desde el chip. Se guardan en `users/{uid}/favorites`; es la única escritura permitida al
   cliente (preferencias, no datos bancarios). Spec: `specs/008-favoritos/`.
+- **Idempotencia y errores traducidos**: cada transferencia lleva un `operationId`; si se repite (reintento, doble toque,
+  respuesta perdida) el servidor devuelve el resultado original sin mover dinero otra vez. Los errores del servidor traen
+  un motivo estable y la app los muestra en es/en. Spec: `specs/011-idempotencia-errores/`.
+- **Notificaciones por acciones**: al completarse una transferencia se muestra una notificación local y queda en la
+  pantalla de notificaciones (solo monto, últimos 4 dígitos y comisión). Spec: `specs/009-notificaciones-acciones/`.
+  Avisar al destinatario requiere FCM desde el servidor (plan Blaze): hoja de ruta.
+- **Asistente guiado** (acceso rápido "Asistente" en el dashboard): conversación por botones para consultar saldo,
+  ver favoritas y transferir paso a paso. No usa un modelo de lenguaje: es un workflow con confirmación obligatoria,
+  tope de Q 5,000, texto del usuario tratado solo como dato y derivación tras 2 fallos. Spec: `specs/010-asistente-guiado/`;
+  evaluación: `docs/ASISTENTE-EVALS.md`.
 
 ## Flujo de ramas y versionado
 - `master` protegida; trabajo en `feature/*`, `fix/*`, `chore/*` y Pull Request con CI verde.

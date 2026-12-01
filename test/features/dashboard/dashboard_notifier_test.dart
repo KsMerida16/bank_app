@@ -160,7 +160,12 @@ void main() {
         () => getMovements.call('uid-1', limit, '', productId: '0001'),
       ).thenAnswer((_) async => firstPage);
       when(
-        () => getMovements.call('uid-1', limit, 't${limit - 1}', productId: '0001'),
+        () => getMovements.call(
+          'uid-1',
+          limit,
+          't${limit - 1}',
+          productId: '0001',
+        ),
       ).thenThrow(Exception('sin red'));
 
       await notifier.loadDashboard('uid-1');
@@ -206,18 +211,21 @@ void main() {
     },
   );
 
-  test('selectProduct con el producto ya seleccionado no consulta de nuevo', () async {
-    when(
-      () => getMovements.call('uid-1', limit, '', productId: '0001'),
-    ).thenAnswer((_) async => [_movement('a1')]);
+  test(
+    'selectProduct con el producto ya seleccionado no consulta de nuevo',
+    () async {
+      when(
+        () => getMovements.call('uid-1', limit, '', productId: '0001'),
+      ).thenAnswer((_) async => [_movement('a1')]);
 
-    await notifier.loadDashboard('uid-1');
-    await notifier.selectProduct('0001');
+      await notifier.loadDashboard('uid-1');
+      await notifier.selectProduct('0001');
 
-    verify(
-      () => getMovements.call('uid-1', limit, '', productId: '0001'),
-    ).called(1);
-  });
+      verify(
+        () => getMovements.call('uid-1', limit, '', productId: '0001'),
+      ).called(1);
+    },
+  );
 
   test('si hay tarjetas, la primera selección es la tarjeta', () async {
     when(() => getCards.execute('uid-1')).thenAnswer(

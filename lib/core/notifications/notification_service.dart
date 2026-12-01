@@ -183,6 +183,29 @@ class NotificationsService {
     );
   }
 
+  /// Muestra una notificación local (por ejemplo, tras una acción del usuario).
+  Future<void> showLocalNotification({
+    required String title,
+    required String body,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      channelId,
+      channelName,
+      channelDescription: 'Channel for Bank App notifications',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+    );
+
+    await _localNotifications.show(
+      id: DateTime.now().millisecondsSinceEpoch.remainder(2147483647),
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(android: androidDetails),
+      payload: jsonEncode(<String, String>{'type': 'transfer'}),
+    );
+  }
+
   void _onLocalNotificationTap(NotificationResponse response) {
     AppLogger.debug('Local notification tapped');
 

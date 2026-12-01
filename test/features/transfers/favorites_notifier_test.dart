@@ -44,8 +44,9 @@ void main() {
   });
 
   test('load con error conserva la lista y expone el mensaje', () async {
-    when(() => getFavorites('uid1'))
-        .thenThrow(const ValidationFailure('fallo'));
+    when(
+      () => getFavorites('uid1'),
+    ).thenThrow(const ValidationFailure('fallo'));
 
     await notifier.load();
 
@@ -76,8 +77,10 @@ void main() {
         accountNumber: any(named: 'accountNumber'),
       ),
     ).thenAnswer(
-      (_) async =>
-          const FavoriteAccount(alias: 'Carlitos', accountNumber: '10100001112'),
+      (_) async => const FavoriteAccount(
+        alias: 'Carlitos',
+        accountNumber: '10100001112',
+      ),
     );
     await notifier.add('Carlitos', '10100001112');
 
@@ -107,8 +110,7 @@ void main() {
   test('remove elimina la favorita de la lista', () async {
     when(() => getFavorites('uid1')).thenAnswer((_) async => [carlos, beto]);
     await notifier.load();
-    when(() => removeFavorite('uid1', '10100001112'))
-        .thenAnswer((_) async {});
+    when(() => removeFavorite('uid1', '10100001112')).thenAnswer((_) async {});
 
     final ok = await notifier.remove('10100001112');
 

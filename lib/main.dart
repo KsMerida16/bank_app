@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:bank_app/core/environment/env.dart';
 import 'package:bank_app/core/navigation/router.dart';
+import 'package:bank_app/core/notifications/action_notifications.dart';
 import 'package:bank_app/core/notifications/notification_service.dart';
 import 'package:bank_app/core/utils/local_storage.dart';
 import 'package:bank_app/features/settings/presentation/state/language_provider.dart';
+import 'package:bank_app/features/settings/presentation/state/theme_mode_provider.dart';
 import 'package:bank_app/firebase_options.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/app_theme.dart';
@@ -34,7 +36,16 @@ Future<void> runProject() async {
   // - MyApp
   // - NotificationsService
   // - NotificationsNotifier
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    overrides: [
+      localNotifierProvider.overrideWithValue(
+        (title, body) => _notificationsService.showLocalNotification(
+          title: title,
+          body: body,
+        ),
+      ),
+    ],
+  );
 
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 
@@ -52,11 +63,13 @@ class MyApp extends ConsumerWidget {
 
     final router = ref.watch(goRouterProvider);
     final language = ref.watch(languageNotifierProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
 
-      themeMode: ThemeMode.dark,
+      // Claro, oscuro o el del sistema (por defecto).
+      themeMode: themeMode,
 
       theme: buildTheme(light, brightness: Brightness.light),
 
@@ -65,7 +78,14 @@ class MyApp extends ConsumerWidget {
       routerConfig: router,
 
       builder: (context, child) {
-        return AppColorsScope(colors: dark, child: child ?? const SizedBox());
+        final brightness = resolveBrightness(
+          themeMode,
+          MediaQuery.platformBrightnessOf(context),
+        );
+        return AppColorsScope(
+          colors: brightness == Brightness.dark ? dark : light,
+          child: child ?? const SizedBox(),
+        );
       },
 
       localizationsDelegates: const [

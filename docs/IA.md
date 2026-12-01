@@ -70,6 +70,16 @@ Captura de su ejecución: `docs/evidencias/skill-validar-cambios.png`.
 - Las llaves de Firebase se restringieron por paquete y huella SHA-1.
 - Una captura de documentación mostraba el campo `card_cvv` en texto plano: se revisa y se retira o se reemplaza.
 
+## 6.1 Asistente guiado: decisión de diseño (workflow vs. agente)
+Para ayudar a usuarios que no quieren navegar formularios se evaluó un bot con modelo de lenguaje. Se decidió construir primero un **asistente guiado sin LLM** (`specs/010-asistente-guiado/`), aplicando los criterios vistos en el curso de agentes:
+- **Workflow antes que agente:** si el diagrama de flujo se puede dibujar de antemano (consultar, transferir, favoritas), un workflow es más predecible, barato y fácil de probar.
+- **Defensa en capas:** botones y validación → confirmación humana → tope de monto → Cloud Function (invariantes en el servidor) → reglas de Firestore. Las reglas importantes no viven solo en la interfaz.
+- **Datos no confiables:** lo que el usuario escribe (o el alias de una favorita) es un dato que se valida; nunca una instrucción.
+- **Límites y escalamiento:** L1 (sin confirmar no hay transferencia), E1 (monto sobre Q 5,000), E2 (dos fallos seguidos).
+- **Evals:** casos fijos con metas de seguridad en `docs/ASISTENTE-EVALS.md` y `test/features/transfers/assistant_controller_test.dart`.
+- **Estándares:** reglas del agente de código en `AGENTS.md`, herramientas por MCP y procedimiento propio como skill (`/validar-cambios`).
+Un asistente con LLM real queda como hoja de ruta: requiere llave de API, un backend que la proteja, trazas con datos enmascarados y las mismas defensas.
+
 ## 7. Límites y riesgos de usar IA
 - El código generado puede compilar y aun así estar mal: se verifica con pruebas y con ejecución real en emuladores.
 - Los textos generados se revisan para no incluir datos sensibles.

@@ -20,9 +20,8 @@ final transfersRepositoryProvider = Provider<TransfersRepository>(
 );
 
 final transferFundsUseCaseProvider = Provider<TransferFundsUseCase>(
-  (ref) => TransferFundsUseCase(
-    repository: ref.watch(transfersRepositoryProvider),
-  ),
+  (ref) =>
+      TransferFundsUseCase(repository: ref.watch(transfersRepositoryProvider)),
 );
 
 // ── Favoritas ───────────────────────────────────────────────────────────────
@@ -35,19 +34,16 @@ final favoritesRepositoryProvider = Provider<FavoritesRepository>(
 );
 
 final getFavoritesUseCaseProvider = Provider<GetFavoritesUseCase>(
-  (ref) => GetFavoritesUseCase(
-    repository: ref.watch(favoritesRepositoryProvider),
-  ),
+  (ref) =>
+      GetFavoritesUseCase(repository: ref.watch(favoritesRepositoryProvider)),
 );
 
 final saveFavoriteUseCaseProvider = Provider<SaveFavoriteUseCase>(
-  (ref) => SaveFavoriteUseCase(
-    repository: ref.watch(favoritesRepositoryProvider),
-  ),
+  (ref) =>
+      SaveFavoriteUseCase(repository: ref.watch(favoritesRepositoryProvider)),
 );
 
 final removeFavoriteUseCaseProvider = Provider<RemoveFavoriteUseCase>(
-  (ref) => RemoveFavoriteUseCase(
-    repository: ref.watch(favoritesRepositoryProvider),
-  ),
+  (ref) =>
+      RemoveFavoriteUseCase(repository: ref.watch(favoritesRepositoryProvider)),
 );

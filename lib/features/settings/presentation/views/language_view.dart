@@ -4,6 +4,7 @@ import 'package:bank_app/features/settings/domain/entities/language_entity.dart'
 import 'package:bank_app/features/settings/presentation/state/language_provider.dart';
 import 'package:bank_app/features/settings/presentation/widgets/language_tile.dart';
 import 'package:bank_app/theme/colors_scope.dart' as colors_scope;
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:bank_app/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,12 +53,12 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
             child: TextField(
               controller: _searchController,
               onChanged: _filterLanguages,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: t.searchLanguage,
                 filled: true,
-                fillColor: const Color(0xFF1A1F38),
+                fillColor: cardFill(context),
 
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),

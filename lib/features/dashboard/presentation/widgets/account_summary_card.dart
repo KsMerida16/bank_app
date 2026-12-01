@@ -2,6 +2,7 @@ import 'dart:ui' as ui show FontFeature;
 import 'package:bank_app/core/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/color_utils.dart';
 import 'package:bank_app/theme/app_colors.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:flutter/material.dart';
 
 class AccountSummaryCard extends StatelessWidget {
@@ -22,7 +23,8 @@ class AccountSummaryCard extends StatelessWidget {
       c.surface,
       Colors.white.withValues(alpha: 0.02),
     );
-    final gradient = LinearGradient(
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final darkGradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
@@ -30,6 +32,7 @@ class AccountSummaryCard extends StatelessWidget {
         blendColors(c.primary, surface).withValues(alpha: 0.92),
       ],
     );
+    final gradient = isLight ? opaqueProductGradient(c) : darkGradient;
 
     return Container(
       height: 190,

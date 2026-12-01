@@ -5,6 +5,9 @@ rules_version = '2';
 // cuyo dueño es el usuario autenticado. Los datos bancarios (cuentas,
 // tarjetas, movimientos) son de SOLO LECTURA desde el cliente: cualquier
 // escritura debe hacerla un backend de confianza (Admin SDK / Cloud Functions).
+// Única excepción: las "favoritas" (users/{uid}/favorites) son preferencias del
+// cliente, no datos bancarios: solo su dueño las lee y escribe, con campos
+// validados.
 //
 // NOTA: estas reglas asumen que los documentos guardan `user_id == auth.uid`.
 // Si hoy `user_id` guarda otro identificador (p. ej. el email), hay que
@@ -20,9 +23,28 @@ service cloud.firestore {
       return isSignedIn() && resource.data.user_id == request.auth.uid;
     }
 
+    function validFavorite(accountNumber) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['alias', 'account_number'])
+        && data.keys().hasOnly(['alias', 'account_number'])
+        && data.alias is string
+        && data.alias.size() > 0
+        && data.alias.size() <= 30
+        && data.account_number is string
+        && data.account_number == accountNumber
+        && data.account_number.matches('^[0-9]{6,20}$');
+    }
+
     match /users/{id} {
       allow read: if isSignedIn() && request.auth.uid == id;
       allow write: if false;
+
+      match /favorites/{accountNumber} {
+        allow read, delete: if isSignedIn() && request.auth.uid == id;
+        allow create, update: if isSignedIn()
+          && request.auth.uid == id
+          && validFavorite(accountNumber);
+      }
     }
 
     match /accounts/{id} {

@@ -2,7 +2,10 @@ import 'package:bank_app/core/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_state.dart';
+import 'package:bank_app/features/transfers/domain/entities/favorite_account.dart';
 import 'package:bank_app/features/transfers/domain/entities/transfer_request.dart';
+import 'package:bank_app/features/transfers/domain/use_cases/save_favorite_use_case.dart';
+import 'package:bank_app/features/transfers/presentation/state/favorites_notifier.dart';
 import 'package:bank_app/features/transfers/presentation/state/transfer_notifier.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/colors_scope.dart';
@@ -36,6 +39,75 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   List<Account> _accounts() =>
       ref.read(dashboardNotifierProvider).mapOrNull(loaded: (s) => s.accounts) ??
       const [];
+
+  Future<String?> _askAlias(AppLocalizations t) {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(t.saveAsFavorite),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: SaveFavoriteUseCase.maxAliasLength,
+          decoration: InputDecoration(hintText: t.favoriteAliasHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: Text(t.favoriteSave),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _saveFavorite(AppLocalizations t) async {
+    final number = _accountController.text.trim();
+    if (number.isEmpty) {
+      setState(() => _formError = t.invalidAccount);
+      return;
+    }
+    final alias = await _askAlias(t);
+    if (alias == null || !mounted) return;
+    if (alias.isEmpty) {
+      setState(() => _formError = t.invalidAlias);
+      return;
+    }
+    final ok = await ref
+        .read(favoritesNotifierProvider.notifier)
+        .add(alias, number);
+    if (!mounted) return;
+    setState(() => _formError = null);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? t.favoriteSaved
+              : (ref.read(favoritesNotifierProvider).error ??
+                    t.invalidAccount),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _removeFavorite(
+    FavoriteAccount favorite,
+    AppLocalizations t,
+  ) async {
+    final ok = await ref
+        .read(favoritesNotifierProvider.notifier)
+        .remove(favorite.accountNumber);
+    if (!mounted || !ok) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(t.favoriteRemoved)));
+  }
 
   Future<void> _submit(AppLocalizations t) async {
     final source = _source ?? _accounts().firstOrNull;
@@ -71,6 +143,9 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     final accounts = _accounts();
     final source = _source ?? accounts.firstOrNull;
     final state = ref.watch(transferNotifierProvider);
+    final favorites = ref.watch(favoritesNotifierProvider).items;
+    final destination = _accountController.text.trim();
+    final isFavorite = favorites.any((f) => f.accountNumber == destination);
 
     ref.listen<TransferState>(transferNotifierProvider, (_, next) {
       if (next is TransferSuccess) {
@@ -124,7 +199,53 @@ class _TransferPageState extends ConsumerState<TransferPage> {
             ),
           ),
           _title(t.accountNumber),
-          _field(t.enterAccount, _accountController, TextInputType.number),
+          _field(
+            t.enterAccount,
+            _accountController,
+            TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            suffix: IconButton(
+              tooltip: t.saveAsFavorite,
+              icon: Icon(
+                isFavorite ? Icons.star : Icons.star_border,
+                color: Colors.amber,
+              ),
+              onPressed: loading || isFavorite ? null : () => _saveFavorite(t),
+            ),
+          ),
+          if (favorites.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              t.favorites,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final favorite in favorites)
+                  InputChip(
+                    avatar: const Icon(Icons.star, size: 16, color: Colors.amber),
+                    label: Text(
+                      favorite.alias,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    backgroundColor: const Color(0xFF1A1F38),
+                    side: BorderSide.none,
+                    deleteIconColor: Colors.white54,
+                    onPressed: loading
+                        ? null
+                        : () => setState(
+                            () => _accountController.text =
+                                favorite.accountNumber,
+                          ),
+                    onDeleted: loading
+                        ? null
+                        : () => _removeFavorite(favorite, t),
+                  ),
+              ],
+            ),
+          ],
           _title(t.amount),
           _field(
             t.enterAmount,
@@ -195,14 +316,22 @@ class _TransferPageState extends ConsumerState<TransferPage> {
         child: child,
       );
 
-  Widget _field(String hint, TextEditingController ctrl, TextInputType type) =>
+  Widget _field(
+    String hint,
+    TextEditingController ctrl,
+    TextInputType type, {
+    Widget? suffix,
+    ValueChanged<String>? onChanged,
+  }) =>
       TextField(
         controller: ctrl,
         keyboardType: type,
+        onChanged: onChanged,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.white38),
+          suffixIcon: suffix,
           filled: true,
           fillColor: const Color(0xFF1A1F38),
           border: OutlineInputBorder(

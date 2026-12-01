@@ -94,5 +94,12 @@
   "invalidAmount": "Enter a valid amount",
   "invalidAccount": "Enter the destination account number",
   "feeInfo": "Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.",
-  "transferDoneWithFee": "Transfer completed. Fee charged: Q {fee}"
+  "transferDoneWithFee": "Transfer completed. Fee charged: Q {fee}",
+  "favorites": "Favorites",
+  "saveAsFavorite": "Save as favorite",
+  "favoriteAliasHint": "Alias (e.g. Mom)",
+  "favoriteSave": "Save",
+  "favoriteSaved": "Account saved to favorites",
+  "favoriteRemoved": "Favorite removed",
+  "invalidAlias": "Enter an alias (max 30 characters)"
 } 

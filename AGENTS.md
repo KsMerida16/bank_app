@@ -53,7 +53,7 @@ flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true
 - Cada cambio en `domain` o en un notifier debe traer o actualizar tests en `test/`.
 - Cambios de reglas de seguridad en `firestore.rules` requieren revisión humana explícita.
 - Commits con Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `chore: ...`.
-- Todo dato bancario (saldos, movimientos) se escribe SOLO desde Cloud Functions; el cliente no escribe (ver `firestore.rules`).
+- Todo dato bancario (saldos, movimientos) se escribe SOLO desde Cloud Functions; el cliente no escribe (ver `firestore.rules`). Única excepción: las favoritas del cliente (`users/{uid}/favorites`), que son preferencias, no datos bancarios.
 - Cambios en `functions/` deben traer pruebas de pytest y pasar el job `functions` del CI.
 - Antes de buscar en el código, consultar el grafo: `graphify query "<pregunta>"`; reconstruirlo tras cambios con `graphify update .`.
 

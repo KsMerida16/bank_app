@@ -286,4 +286,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String transferDoneWithFee(Object fee) {
     return 'Transferencia realizada. Comisión cobrada: Q $fee';
   }
+
+  @override
+  String get favorites => 'Favoritas';
+
+  @override
+  String get saveAsFavorite => 'Guardar como favorita';
+
+  @override
+  String get favoriteAliasHint => 'Alias (ej. Mamá)';
+
+  @override
+  String get favoriteSave => 'Guardar';
+
+  @override
+  String get favoriteSaved => 'Cuenta guardada en favoritas';
+
+  @override
+  String get favoriteRemoved => 'Favorita eliminada';
+
+  @override
+  String get invalidAlias => 'Ingresa un alias (máximo 30 caracteres)';
 }

@@ -640,6 +640,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer completed. Fee charged: Q {fee}'**
   String transferDoneWithFee(Object fee);
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @saveAsFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as favorite'**
+  String get saveAsFavorite;
+
+  /// No description provided for @favoriteAliasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias (e.g. Mom)'**
+  String get favoriteAliasHint;
+
+  /// No description provided for @favoriteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get favoriteSave;
+
+  /// No description provided for @favoriteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Account saved to favorites'**
+  String get favoriteSaved;
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite removed'**
+  String get favoriteRemoved;
+
+  /// No description provided for @invalidAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an alias (max 30 characters)'**
+  String get invalidAlias;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

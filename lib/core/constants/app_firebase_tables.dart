@@ -4,6 +4,7 @@ abstract class AppFirebaseCollections {
   static final String movements = "movs";
   static final String cards = "cards";
   static final String catalogs = "catalogs";
+  static final String favorites = "favorites";
 }
 
 abstract class AppFirebaseKeys {

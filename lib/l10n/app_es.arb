@@ -95,5 +95,12 @@
   "invalidAmount": "Ingresa un monto válido",
   "invalidAccount": "Ingresa el número de cuenta de destino",
   "feeInfo": "Comisión: 1 % en transferencias a terceros desde Q 500.00 (máximo Q 50.00). Por debajo de Q 500.00 y entre tus cuentas no se cobra.",
-  "transferDoneWithFee": "Transferencia realizada. Comisión cobrada: Q {fee}"
+  "transferDoneWithFee": "Transferencia realizada. Comisión cobrada: Q {fee}",
+  "favorites": "Favoritas",
+  "saveAsFavorite": "Guardar como favorita",
+  "favoriteAliasHint": "Alias (ej. Mamá)",
+  "favoriteSave": "Guardar",
+  "favoriteSaved": "Cuenta guardada en favoritas",
+  "favoriteRemoved": "Favorita eliminada",
+  "invalidAlias": "Ingresa un alias (máximo 30 caracteres)"
 }

@@ -35,6 +35,19 @@ void main() {
     expect((state as TransferSuccess).receipt.newBalance, 90);
   });
 
+  test('éxito con comisión -> el comprobante conserva la comisión', () async {
+    when(() => useCase(any())).thenAnswer(
+      (_) async =>
+          const TransferReceipt(newBalance: 85, reference: 'r2', fee: 5),
+    );
+
+    await notifier.submit(request);
+
+    final state = notifier.state as TransferSuccess;
+    expect(state.receipt.fee, 5);
+    expect(state.receipt.newBalance, 85);
+  });
+
   test('falla de regla de negocio -> TransferError con el mensaje', () async {
     when(() => useCase(any()))
         .thenThrow(const ValidationFailure('Saldo insuficiente.'));

@@ -21,6 +21,7 @@ class TransfersRepositoryImpl implements TransfersRepository {
       return TransferReceipt(
         newBalance: (data['newBalance'] as num).toDouble(),
         reference: data['reference'] as String,
+        fee: (data['fee'] as num?)?.toDouble() ?? 0,
       );
     } catch (e) {
       throw mapToFailure(e, context: 'realizar la transferencia');

@@ -35,9 +35,10 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 ## Guion de demostración (3 minutos)
 1. **(30 s) Qué es y cómo está hecho.** App bancaria Flutter con Clean Architecture por feature; el backend
    de transferencias es una Cloud Function en Python. Mostrar `docs/ARCHITECTURE.md` o el grafo (`graph.html`).
-2. **(60 s) Transferencia en vivo (emuladores).** Entrar como Ana, transferir a la cuenta de Carlos, ver el saldo
-   actualizado y el movimiento nuevo arriba. Mostrar en el panel del emulador (localhost:4000) los dos movimientos
-   creados.
+2. **(75 s) Transferencia en vivo (emuladores).** Entrar como Ana, tocar el chip favorito "Carlos" (llena la
+   cuenta destino), transferir Q 600: se muestra el aviso de comisión (1 %, desde Q 500). Ver el saldo actualizado
+   y, en el carrusel, que cada tarjeta/cuenta muestra solo sus movimientos (transferencia y comisión). Mostrar en el
+   panel del emulador (localhost:4000) los movimientos creados.
 3. **(30 s) Seguridad.** Probar un monto mayor al saldo (error controlado). Explicar: el cliente no escribe datos
    bancarios, las reglas niegan todo por defecto, validación y transacción en el servidor, números enmascarados.
 4. **(30 s) Calidad y CI.** Mostrar GitHub Actions en verde (analyze, test, pytest) y `/validar-cambios`.
@@ -48,7 +49,17 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 - **¿Por qué una Cloud Function y no escribir desde la app?** Porque el cliente no es confiable: el servidor valida
   sesión, dueño, moneda y saldo, y la transacción evita estados a medias.
 - **¿Por qué emuladores?** El despliegue de funciones requiere plan Blaze; el emulador reproduce el mismo flujo.
-- **¿Qué haría después?** Idempotencia por clave de operación, movimientos por cuenta (`account_number`),
-  mensajes de error por código y traducidos, y paquetes por feature.
+- **¿Por qué la comisión se calcula en el servidor?** Porque el cliente no es confiable: si la calculara la app,
+  se podría alterar. La app solo la muestra de forma informativa; la Cloud Function la calcula y la cobra en la
+  misma transacción.
+- **¿Qué regla de comisión usan?** Sin comisión entre cuentas propias ni por debajo de Q 500; desde Q 500, 1 %
+  con máximo Q 50. Está en `functions/transfer_rules.py` con pruebas.
+- **¿Cómo filtran los movimientos por producto?** Cada movimiento guarda `product_id` (número de cuenta o de
+  tarjeta) y la consulta usa un índice compuesto `user_id + product_id + timestamp`.
+- **¿Por qué las favoritas sí se escriben desde el cliente?** Son preferencias del usuario, no datos bancarios;
+  las reglas limitan la escritura al dueño y validan alias y número. Transferir sigue pasando por la Cloud Function.
+- **¿Qué haría después?** Idempotencia por clave de operación, mensajes de error por código y traducidos,
+  asistente guiado para usuarios mayores (el bot con LLM queda como hoja de ruta: requiere backend y llave de API),
+  y paquetes por feature.
 - **¿Qué hace la IA y qué haces tú?** El agente propone; yo defino el diseño, reviso el código, ejecuto las
   pruebas y apruebo cada cambio.

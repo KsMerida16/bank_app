@@ -293,6 +293,9 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                         userName: currentUser,
                         accounts: accounts,
                         cards: cards,
+                        onProductChanged: (productId) => ref
+                            .read(dashboardNotifierProvider.notifier)
+                            .selectProduct(productId),
                       ),
                       const SizedBox(height: 20),
 

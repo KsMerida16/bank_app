@@ -8,6 +8,13 @@ MAX_TRANSFER_AMOUNT = Decimal("50000.00")
 MAX_NOTE_LENGTH = 100
 CENT = Decimal("0.01")
 
+# Comisión por transferir a terceros: 1 % con mínimo y máximo, solo desde el
+# umbral. Entre cuentas del mismo cliente no se cobra.
+FEE_THRESHOLD = Decimal("500.00")
+FEE_RATE = Decimal("0.01")
+MIN_FEE = Decimal("5.00")
+MAX_FEE = Decimal("50.00")
+
 # Guatemala no usa horario de verano: UTC-6 fijo todo el año.
 GT_TZ = timezone(timedelta(hours=-6))
 
@@ -54,6 +61,17 @@ def clean_note(raw: Any) -> str:
     return " ".join(raw.split())[:MAX_NOTE_LENGTH]
 
 
+def calculate_fee(
+    source: Mapping[str, Any], dest: Mapping[str, Any], amount: Decimal
+) -> Decimal:
+    if source.get("user_id") == dest.get("user_id"):
+        return Decimal("0.00")
+    if amount < FEE_THRESHOLD:
+        return Decimal("0.00")
+    fee = (amount * FEE_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
+    return min(max(fee, MIN_FEE), MAX_FEE)
+
+
 def validate_transfer(
     *,
     uid: str,
@@ -62,6 +80,7 @@ def validate_transfer(
     dest_id: str,
     dest: Mapping[str, Any] | None,
     amount: Decimal,
+    fee: Decimal = Decimal("0.00"),
 ) -> None:
     """Valida la transferencia. Lanza `TransferError` si no se puede hacer."""
     if source is None:
@@ -80,15 +99,20 @@ def validate_transfer(
         raise TransferError(
             "failed-precondition", "Las cuentas deben tener la misma moneda."
         )
-    if _balance(source) < amount:
-        raise TransferError("failed-precondition", "Saldo insuficiente.")
+    if _balance(source) < amount + fee:
+        raise TransferError(
+            "failed-precondition",
+            "Saldo insuficiente (el monto más la comisión supera tu saldo).",
+        )
 
 
 def apply_transfer(
-    source: Mapping[str, Any], dest: Mapping[str, Any], amount: Decimal
+    source: Mapping[str, Any],
+    dest: Mapping[str, Any],
+    amount: Decimal,
+    fee: Decimal = Decimal("0.00"),
 ) -> tuple[float, float]:
-    """Devuelve los nuevos saldos (origen, destino)."""
-    return float(_balance(source) - amount), float(_balance(dest) + amount)
+    return float(_balance(source) - amount - fee), float(_balance(dest) + amount)
 
 
 def build_movements(
@@ -113,6 +137,7 @@ def build_movements(
 
     debit = {
         "user_id": source["user_id"],
+        "product_id": source.get("number"),
         "date": debit_time.strftime("%Y-%m-%d"),
         "timestamp": debit_time.strftime("%Y-%m-%dT%H:%M:%S.%f"),
         "description": f"Transferencia a cuenta {_mask(dest.get('number'))}{suffix}",
@@ -123,6 +148,7 @@ def build_movements(
     }
     credit = {
         "user_id": dest["user_id"],
+        "product_id": dest.get("number"),
         "date": credit_time.strftime("%Y-%m-%d"),
         "timestamp": credit_time.strftime("%Y-%m-%dT%H:%M:%S.%f"),
         "description": (
@@ -136,11 +162,29 @@ def build_movements(
     return debit, credit
 
 
+def build_fee_movement(
+    *, now: datetime, fee: Decimal, source: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    if fee <= 0:
+        return None
+    fee_time = now.astimezone(GT_TZ) + timedelta(microseconds=2)
+    return {
+        "user_id": source["user_id"],
+        "product_id": source.get("number"),
+        "date": fee_time.strftime("%Y-%m-%d"),
+        "timestamp": fee_time.strftime("%Y-%m-%dT%H:%M:%S.%f"),
+        "description": "Comisión por transferencia",
+        "amount": float(fee),
+        "type": "Débito",
+        "sign": "-",
+        "category": "Fee",
+    }
+
+
 def _balance(account: Mapping[str, Any]) -> Decimal:
     return Decimal(str(account.get("balance", 0)))
 
 
 def _mask(number: Any) -> str:
-    """Muestra solo los últimos 4 dígitos (no se expone el número completo)."""
     text = str(number or "")
     return f"****{text[-4:]}" if text else "****"

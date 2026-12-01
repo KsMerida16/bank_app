@@ -140,3 +140,70 @@ def test_la_descripcion_no_expone_el_numero_completo():
     assert "****2222" in debit["description"]
     assert "1000001111" not in credit["description"]
     assert "****1111" in credit["description"]
+
+
+# --- comisiones ---------------------------------------------------------------
+OWN_DEST = {"user_id": UID, "number": "1000003333", "currency": "GTQ", "balance": 10.0}
+
+
+def test_sin_comision_entre_cuentas_propias():
+    assert rules.calculate_fee(SOURCE, OWN_DEST, Decimal("1000")) == Decimal("0.00")
+
+
+def test_comision_es_el_uno_por_ciento_a_terceros():
+    assert rules.calculate_fee(SOURCE, DEST, Decimal("1000")) == Decimal("10.00")
+
+
+def test_sin_comision_bajo_el_umbral():
+    assert rules.calculate_fee(SOURCE, DEST, Decimal("0.01")) == Decimal("0.00")
+    assert rules.calculate_fee(SOURCE, DEST, Decimal("499.99")) == Decimal("0.00")
+
+
+def test_comision_desde_el_umbral_y_con_maximo():
+    assert rules.calculate_fee(SOURCE, DEST, Decimal("500")) == Decimal("5.00")
+    assert rules.calculate_fee(SOURCE, DEST, Decimal("50000")) == Decimal("50.00")
+
+
+def test_saldo_debe_cubrir_monto_mas_comision():
+    # Saldo 1000: 995 + comisión 9.95 -> excede; 990 + 9.90 -> alcanza.
+    assert (
+        _code_of(
+            lambda: _validate(amount=Decimal("995.00"), fee=Decimal("9.95"))
+        )
+        == "failed-precondition"
+    )
+    _validate(amount=Decimal("990.00"), fee=Decimal("9.90"))
+
+
+def test_apply_transfer_cobra_la_comision_solo_al_origen():
+    new_source, new_dest = rules.apply_transfer(
+        SOURCE, DEST, Decimal("100.00"), Decimal("5.00")
+    )
+    assert new_source == 895.0
+    assert new_dest == 150.5
+
+
+def test_movimiento_de_comision():
+    now = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
+    assert rules.build_fee_movement(now=now, fee=Decimal("0.00"), source=SOURCE) is None
+    mov = rules.build_fee_movement(now=now, fee=Decimal("5.00"), source=SOURCE)
+    assert mov["amount"] == 5.0
+    assert mov["sign"] == "-"
+    assert mov["user_id"] == UID
+    debit, credit = rules.build_movements(
+        now=now, amount=Decimal("100"), source=SOURCE, dest=DEST
+    )
+    # timestamps distintos: es el cursor de paginación
+    assert len({debit["timestamp"], credit["timestamp"], mov["timestamp"]}) == 3
+
+
+# --- producto (cuenta) al que pertenece cada movimiento ---------------------------
+def test_los_movimientos_quedan_ligados_a_su_cuenta():
+    now = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
+    debit, credit = rules.build_movements(
+        now=now, amount=Decimal("100"), source=SOURCE, dest=DEST
+    )
+    fee = rules.build_fee_movement(now=now, fee=Decimal("5.00"), source=SOURCE)
+    assert debit["product_id"] == SOURCE["number"]
+    assert credit["product_id"] == DEST["number"]
+    assert fee["product_id"] == SOURCE["number"]

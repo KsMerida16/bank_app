@@ -12,12 +12,16 @@ class CardsCarousel extends StatefulWidget {
     required this.userName,
     required this.accounts,
     required this.cards,
+    this.onProductChanged,
   });
 
   final AppColors c;
   final String userName;
   final List<Account> accounts;
   final List<BankCard> cards;
+
+  /// Se llama con el número de la tarjeta o cuenta que queda visible.
+  final ValueChanged<String>? onProductChanged;
 
   @override
   State<CardsCarousel> createState() => _CardsCarouselState();
@@ -73,6 +77,12 @@ class _CardsCarouselState extends State<CardsCarousel> {
               setState(() {
                 _currentIndex = index;
               });
+              widget.onProductChanged?.call(
+                items[index].when(
+                  card: (card) => card.cardNumber,
+                  account: (account) => account.accountNumber,
+                ),
+              );
             },
             itemBuilder: (context, index) {
               final item = items[index];

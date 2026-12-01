@@ -278,4 +278,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidAccount => 'Enter the destination account number';
+
+  @override
+  String get feeInfo => 'Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.';
+
+  @override
+  String transferDoneWithFee(Object fee) {
+    return 'Transfer completed. Fee charged: Q $fee';
+  }
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get saveAsFavorite => 'Save as favorite';
+
+  @override
+  String get favoriteAliasHint => 'Alias (e.g. Mom)';
+
+  @override
+  String get favoriteSave => 'Save';
+
+  @override
+  String get favoriteSaved => 'Account saved to favorites';
+
+  @override
+  String get favoriteRemoved => 'Favorite removed';
+
+  @override
+  String get invalidAlias => 'Enter an alias (max 30 characters)';
 }

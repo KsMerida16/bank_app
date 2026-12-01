@@ -7,7 +7,17 @@ class GetMovsByPageUseCase {
 
   final MovementsRepository _repository;
 
-  Future<List<Movement>> call(String userId, int limit, String timestamp) {
-    return _repository.getMovementsByPage(userId, limit, timestamp);
+  Future<List<Movement>> call(
+    String userId,
+    int limit,
+    String timestamp, {
+    String? productId,
+  }) {
+    return _repository.getMovementsByPage(
+      userId,
+      limit,
+      timestamp,
+      productId: productId,
+    );
   }
 }

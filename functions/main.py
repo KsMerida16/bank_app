@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any
 
 from firebase_admin import firestore, initialize_app
@@ -16,7 +17,7 @@ def transfer_funds(req: https_fn.CallableRequest) -> dict[str, Any]:
     """Transfiere dinero entre dos cuentas.
 
     Entrada: {fromAccountNumber, toAccountNumber, amount, note?}
-    Salida:  {ok, newBalance, reference}
+    Salida:  {ok, newBalance, reference, fee}
     """
     if req.auth is None:
         raise https_fn.HttpsError("unauthenticated", "Debes iniciar sesión.")
@@ -48,7 +49,6 @@ def _execute_transfer(uid, source_number, dest_number, amount, note) -> dict[str
     if not source_docs:
         raise rules.TransferError("not-found", "La cuenta de origen no existe.")
     source_ref = source_docs[0].reference
-
     dest_docs = list(accounts.where("number", "==", dest_number).limit(1).stream())
     if not dest_docs:
         raise rules.TransferError("not-found", "La cuenta de destino no existe.")
@@ -61,6 +61,12 @@ def _execute_transfer(uid, source_number, dest_number, amount, note) -> dict[str
         source = source_snap.to_dict() if source_snap.exists else None
         dest = dest_snap.to_dict() if dest_snap.exists else None
 
+        # La comisión se calcula aquí, en el servidor: el cliente no la envía.
+        fee = (
+            rules.calculate_fee(source, dest, amount)
+            if source is not None and dest is not None
+            else Decimal("0.00")
+        )
         rules.validate_transfer(
             uid=uid,
             source_id=source_ref.id,
@@ -68,10 +74,12 @@ def _execute_transfer(uid, source_number, dest_number, amount, note) -> dict[str
             dest_id=dest_ref.id,
             dest=dest,
             amount=amount,
+            fee=fee,
         )
-        new_source, new_dest = rules.apply_transfer(source, dest, amount)
+        new_source, new_dest = rules.apply_transfer(source, dest, amount, fee)
+        now = datetime.now(timezone.utc)  # misma hora para los 3 movimientos
         debit, credit = rules.build_movements(
-            now=datetime.now(timezone.utc),
+            now=now,
             amount=amount,
             source=source,
             dest=dest,
@@ -84,6 +92,14 @@ def _execute_transfer(uid, source_number, dest_number, amount, note) -> dict[str
         transaction.update(dest_ref, {"balance": new_dest})
         transaction.set(debit_ref, debit)
         transaction.set(credit_ref, credit)
-        return {"ok": True, "newBalance": new_source, "reference": debit_ref.id}
+        fee_movement = rules.build_fee_movement(now=now, fee=fee, source=source)
+        if fee_movement is not None:
+            transaction.set(db.collection("movs").document(), fee_movement)
+        return {
+            "ok": True,
+            "newBalance": new_source,
+            "reference": debit_ref.id,
+            "fee": float(fee),
+        }
 
     return run(db.transaction())

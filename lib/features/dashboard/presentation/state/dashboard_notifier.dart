@@ -38,6 +38,10 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   final GetMovsByPageUseCase _getMovementsUseCase;
   String? _lastUserId;
 
+  /// Cuenta o tarjeta mostrada en el carrusel (filtra los movimientos).
+  String? _selectedProductId;
+  int _selectionVersion = 0;
+
   Future<void> loadDashboard(String userId) async {
     _lastUserId = userId;
     state = DashboardState.loading();
@@ -45,10 +49,17 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       final user = await _getUserUseCase.execute(userId);
       final accounts = await _getAccountsUseCase.execute(userId);
       final cards = await _getCardsUseCase.execute(userId);
+      // El carrusel muestra primero las tarjetas y luego las cuentas.
+      _selectedProductId = cards.isNotEmpty
+          ? cards.first.cardNumber
+          : accounts.isNotEmpty
+          ? accounts.first.accountNumber
+          : null;
       final movements = await _getMovementsUseCase.call(
         userId,
         AppFirebasePaginationConstants.defaultLimit,
         '',
+        productId: _selectedProductId,
       );
       final lastTimestamp = movements.isNotEmpty
           ? movements.last.timestamp
@@ -96,13 +107,18 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     }
 
     state = currentLoadedState.copyWith(isLoadingMoreMovements: true);
+    final version = _selectionVersion;
 
     try {
       final newMovements = await _getMovementsUseCase.call(
         userId,
         AppFirebasePaginationConstants.defaultLimit,
         currentLoadedState.lastMovementTimestamp ?? '',
+        productId: _selectedProductId,
       );
+
+      // Si mientras tanto se cambió de cuenta o tarjeta, esta página es vieja.
+      if (version != _selectionVersion) return;
 
       final existingTimestamps =
           (currentLoadedState.movements as List<Movement>)
@@ -133,7 +149,64 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       // Un error al paginar no debe tumbar el dashboard ya cargado:
       // se conserva lo mostrado y se permite reintentar con "cargar más".
       AppLogger.error('Fallo la paginación de movimientos', e, st);
+      if (version != _selectionVersion) return;
       state = currentLoadedState.copyWith(isLoadingMoreMovements: false);
+    }
+  }
+
+  /// Cambia el producto del carrusel (tarjeta o cuenta) y carga solo sus
+  /// movimientos.
+  Future<void> selectProduct(String productId) async {
+    final userId = _lastUserId;
+    if (userId == null || userId.isEmpty) return;
+    if (productId == _selectedProductId) return;
+    final isLoaded = state.maybeWhen(
+      loaded: (_, _, _, _, _, _, _) => true,
+      orElse: () => false,
+    );
+    if (!isLoaded) return;
+
+    _selectedProductId = productId;
+    final version = ++_selectionVersion;
+
+    state = state.maybeMap(
+      loaded: (s) => s.copyWith(
+        movements: <Movement>[],
+        hasMoreMovements: false,
+        isLoadingMoreMovements: true,
+        lastMovementTimestamp: null,
+      ),
+      orElse: () => state,
+    );
+
+    try {
+      final movements = await _getMovementsUseCase.call(
+        userId,
+        AppFirebasePaginationConstants.defaultLimit,
+        '',
+        productId: productId,
+      );
+      // Si el usuario ya cambió de producto, esta respuesta quedó vieja.
+      if (version != _selectionVersion) return;
+      state = state.maybeMap(
+        loaded: (s) => s.copyWith(
+          movements: movements,
+          hasMoreMovements:
+              movements.length == AppFirebasePaginationConstants.defaultLimit,
+          isLoadingMoreMovements: false,
+          lastMovementTimestamp: movements.isNotEmpty
+              ? movements.last.timestamp
+              : null,
+        ),
+        orElse: () => state,
+      );
+    } catch (e, st) {
+      if (version != _selectionVersion) return;
+      AppLogger.error('Fallo al cargar los movimientos del producto', e, st);
+      state = state.maybeMap(
+        loaded: (s) => s.copyWith(isLoadingMoreMovements: false),
+        orElse: () => state,
+      );
     }
   }
 

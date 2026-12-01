@@ -71,6 +71,17 @@ Usuarios demo: `ana.demo@example.com` y `carlos.demo@example.com`. Prueba: Ana t
 `10100001112` de Carlos; el saldo y los movimientos se actualizan en ambas cuentas.
 Pruebas del backend: `cd functions && pytest -q`.
 
+### Funciones de transferencias
+- **Comisiones** (calculadas solo en el servidor): sin comisión entre cuentas propias ni por debajo de Q 500.00;
+  desde Q 500.00 se cobra 1 % con un máximo de Q 50.00. El origen paga monto + comisión, el destino recibe el
+  monto, y la comisión queda como movimiento aparte (categoría "Fee"). Spec: `specs/006-comisiones/`.
+- **Movimientos por producto**: el dashboard muestra solo los movimientos de la tarjeta o cuenta que está en el
+  carrusel (campo `product_id` + índices compuestos en `firestore.indexes.json`). Spec: `specs/007-movimientos-por-producto/`.
+  Los movimientos creados antes de este cambio no tienen `product_id`; para la demo se vuelve a correr el seed.
+- **Cuentas favoritas**: se guarda una cuenta destino con alias (estrella junto al campo), se reutiliza con un
+  toque y se elimina desde el chip. Se guardan en `users/{uid}/favorites`; es la única escritura permitida al
+  cliente (preferencias, no datos bancarios). Spec: `specs/008-favoritos/`.
+
 ## Flujo de ramas y versionado
 - `master` protegida; trabajo en `feature/*`, `fix/*`, `chore/*` y Pull Request con CI verde.
 - Commits: Conventional Commits. Versiones con tags semánticos (`v1.0.0`) y `version:` en `pubspec.yaml`.

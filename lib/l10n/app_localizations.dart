@@ -682,6 +682,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter an alias (max 30 characters)'**
   String get invalidAlias;
+
+  /// No description provided for @transferNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed'**
+  String get transferNotifTitle;
+
+  /// No description provided for @transferNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent Q {amount} to account {account}.'**
+  String transferNotifBody(Object account, Object amount);
+
+  /// No description provided for @transferNotifBodyFee.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent Q {amount} to account {account}. Fee: Q {fee}.'**
+  String transferNotifBodyFee(Object account, Object amount, Object fee);
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I am your assistant. Pick an option with the buttons. I never move money unless you confirm it.'**
+  String get assistantGreeting;
+
+  /// No description provided for @assistantOptionBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check balance'**
+  String get assistantOptionBalance;
+
+  /// No description provided for @assistantOptionTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a transfer'**
+  String get assistantOptionTransfer;
+
+  /// No description provided for @assistantOptionFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'My favorite accounts'**
+  String get assistantOptionFavorites;
+
+  /// No description provided for @assistantOptionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What can you do?'**
+  String get assistantOptionHelp;
+
+  /// No description provided for @assistantHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'I can show your balances and favorite accounts, and guide you step by step through a transfer. I always ask for confirmation before moving money. For amounts above Q {limit}, use the transfer form or visit your branch.'**
+  String assistantHelp(Object limit);
+
+  /// No description provided for @assistantBalanceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} {account}: Q {balance}'**
+  String assistantBalanceLine(Object account, Object balance, Object type);
+
+  /// No description provided for @assistantFavoriteLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{alias} · {account}'**
+  String assistantFavoriteLine(Object account, Object alias);
+
+  /// No description provided for @assistantNoFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no favorite accounts yet. You can save them with the star on the transfer form.'**
+  String get assistantNoFavorites;
+
+  /// No description provided for @assistantAskDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you want to transfer to? Pick a favorite or another account.'**
+  String get assistantAskDestination;
+
+  /// No description provided for @assistantOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account'**
+  String get assistantOtherAccount;
+
+  /// No description provided for @assistantAskDestinationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the destination account number (digits only).'**
+  String get assistantAskDestinationNumber;
+
+  /// No description provided for @assistantInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'That number is not valid. Use 6 to 20 digits, with no letters or spaces.'**
+  String get assistantInvalidNumber;
+
+  /// No description provided for @assistantAskSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Which account do you want to send from?'**
+  String get assistantAskSource;
+
+  /// No description provided for @assistantAskAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'How much do you want to send? The assistant allows up to Q {limit}.'**
+  String assistantAskAmount(Object limit);
+
+  /// No description provided for @assistantInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a valid amount: greater than 0 and with up to 2 decimals.'**
+  String get assistantInvalidAmount;
+
+  /// No description provided for @assistantAmountTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'For security, the assistant does not process amounts above Q {limit}.'**
+  String assistantAmountTooHigh(Object limit);
+
+  /// No description provided for @assistantSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to send Q {amount} from account {source} to {destination}. From Q 500.00 to third parties a 1 % fee applies (maximum Q 50.00). Do you confirm?'**
+  String assistantSummary(Object amount, Object destination, Object source);
+
+  /// No description provided for @assistantConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get assistantConfirm;
+
+  /// No description provided for @assistantCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Done, I cancelled the operation. No money was moved.'**
+  String get assistantCancelled;
+
+  /// No description provided for @assistantTransferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed. The new balance of your source account is Q {balance}.'**
+  String assistantTransferDone(Object balance);
+
+  /// No description provided for @assistantTransferDoneFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed. The new balance of your source account is Q {balance}. Fee charged: Q {fee}.'**
+  String assistantTransferDoneFee(Object balance, Object fee);
+
+  /// No description provided for @assistantTransferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'It could not be completed: {reason} You can try again or cancel.'**
+  String assistantTransferFailed(Object reason);
+
+  /// No description provided for @assistantEscalate.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs help from a person. Use the transfer form or contact your branch. No money was moved.'**
+  String get assistantEscalate;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type here'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @errInsufficientFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient funds: the amount plus the fee exceeds your balance.'**
+  String get errInsufficientFunds;
+
+  /// No description provided for @errSourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The source account does not exist.'**
+  String get errSourceNotFound;
+
+  /// No description provided for @errDestNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The destination account does not exist.'**
+  String get errDestNotFound;
+
+  /// No description provided for @errNotOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The source account does not belong to you.'**
+  String get errNotOwner;
+
+  /// No description provided for @errSameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The source and destination accounts are the same.'**
+  String get errSameAccount;
+
+  /// No description provided for @errCurrencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Both accounts must have the same currency.'**
+  String get errCurrencyMismatch;
+
+  /// No description provided for @errAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is not valid.'**
+  String get errAmountInvalid;
+
+  /// No description provided for @errAmountPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount must be greater than zero.'**
+  String get errAmountPositive;
+
+  /// No description provided for @errAmountDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount allows at most 2 decimals.'**
+  String get errAmountDecimals;
+
+  /// No description provided for @errAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum amount per transfer is Q 50,000.00.'**
+  String get errAmountMax;
+
+  /// No description provided for @errNoteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The note is not valid.'**
+  String get errNoteInvalid;
+
+  /// No description provided for @errOperationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation could not be identified. Please try again.'**
+  String get errOperationInvalid;
+
+  /// No description provided for @errOperationConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation was already used with different data. Start a new transfer.'**
+  String get errOperationConflict;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Use system setting'**
+  String get themeSystem;
+
+  /// No description provided for @themeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the system option, the app looks dark or light depending on your phone settings.'**
+  String get themeHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

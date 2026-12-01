@@ -53,7 +53,10 @@ class FavoritesNotifier extends StateNotifier<FavoritesState> {
     } catch (e, st) {
       AppLogger.error('No se pudieron cargar las favoritas', e, st);
       if (!mounted) return;
-      state = FavoritesState(items: state.items, error: mapToFailure(e).message);
+      state = FavoritesState(
+        items: state.items,
+        error: mapToFailure(e).message,
+      );
     }
   }
 
@@ -76,7 +79,10 @@ class FavoritesNotifier extends StateNotifier<FavoritesState> {
     } catch (e, st) {
       AppLogger.error('No se pudo guardar la favorita', e, st);
       if (!mounted) return false;
-      state = FavoritesState(items: state.items, error: mapToFailure(e).message);
+      state = FavoritesState(
+        items: state.items,
+        error: mapToFailure(e).message,
+      );
       return false;
     }
   }
@@ -94,7 +100,10 @@ class FavoritesNotifier extends StateNotifier<FavoritesState> {
     } catch (e, st) {
       AppLogger.error('No se pudo eliminar la favorita', e, st);
       if (!mounted) return false;
-      state = FavoritesState(items: state.items, error: mapToFailure(e).message);
+      state = FavoritesState(
+        items: state.items,
+        error: mapToFailure(e).message,
+      );
       return false;
     }
   }

@@ -23,21 +23,23 @@ class TransferSuccess extends TransferState {
 }
 
 class TransferError extends TransferState {
-  const TransferError(this.message);
+  const TransferError(this.message, {this.reason});
   final String message;
+
+  /// Motivo estable del backend para mostrar el mensaje traducido.
+  final String? reason;
 }
 
 final transferNotifierProvider =
     StateNotifierProvider.autoDispose<TransferNotifier, TransferState>(
-  (ref) => TransferNotifier(
-    useCase: ref.watch(transferFundsUseCaseProvider),
-  ),
-);
+      (ref) =>
+          TransferNotifier(useCase: ref.watch(transferFundsUseCaseProvider)),
+    );
 
 class TransferNotifier extends StateNotifier<TransferState> {
   TransferNotifier({required TransferFundsUseCase useCase})
-      : _useCase = useCase,
-        super(const TransferIdle());
+    : _useCase = useCase,
+      super(const TransferIdle());
 
   final TransferFundsUseCase _useCase;
 
@@ -47,7 +49,8 @@ class TransferNotifier extends StateNotifier<TransferState> {
     try {
       state = TransferSuccess(await _useCase(request));
     } catch (e) {
-      state = TransferError(mapToFailure(e).message);
+      final failure = mapToFailure(e);
+      state = TransferError(failure.message, reason: failure.reason);
     }
   }
 }

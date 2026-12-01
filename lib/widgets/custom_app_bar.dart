@@ -31,7 +31,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       leading: onPressed != null || context.canPop()
           ? IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              icon: Icon(Icons.arrow_back_ios, color: c.textPrimary),
               tooltip: t.back,
               onPressed:
                   onPressed ??
@@ -44,10 +44,10 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   },
             )
           : null,
-      title: Text(title, style: const TextStyle(color: Colors.white)),
+      title: Text(title, style: TextStyle(color: c.textPrimary)),
       actions: [
         IconButton(
-          icon: const Icon(Icons.logout, color: Colors.white),
+          icon: Icon(Icons.logout, color: c.textPrimary),
           tooltip: t.logout,
           onPressed: () async {
             final confirm = await showDialog<bool>(

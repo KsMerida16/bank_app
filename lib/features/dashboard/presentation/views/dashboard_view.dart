@@ -7,12 +7,12 @@ import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifie
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_state.dart';
 import 'package:bank_app/features/dashboard/presentation/state/sign_out_notifier.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/cards_carousel.dart';
-import 'package:bank_app/features/dashboard/presentation/widgets/color_utils.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/quick_actions.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/round_icon_button.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/transaction_tile.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/colors_scope.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:bank_app/widgets/bottom_nav.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/cupertino.dart';
@@ -160,7 +160,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
             const SizedBox(width: 12),
             RoundIconButton(
               icon: Icons.notifications_none_rounded,
-              bg: blendColors(c.surface, Colors.white.withValues(alpha: 0.04)),
+              bg: cardFill(context),
               fg: c.textPrimary,
               onTap: () {
                 context.goNamed(Routes.notifications);
@@ -171,7 +171,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
             // Botón de cierre de sesión
             RoundIconButton(
               icon: Icons.logout,
-              bg: blendColors(c.surface, Colors.white.withValues(alpha: 0.04)),
+              bg: cardFill(context),
               fg: c.textPrimary,
               onTap: () async {
                 final confirm = await showDialog<bool>(

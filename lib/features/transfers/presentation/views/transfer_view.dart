@@ -1,14 +1,18 @@
 import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/core/errors/failure_text.dart';
 import 'package:bank_app/core/navigation/router.dart';
+import 'package:bank_app/core/utils/operation_id.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_state.dart';
 import 'package:bank_app/features/transfers/domain/entities/favorite_account.dart';
 import 'package:bank_app/features/transfers/domain/entities/transfer_request.dart';
 import 'package:bank_app/features/transfers/domain/use_cases/save_favorite_use_case.dart';
 import 'package:bank_app/features/transfers/presentation/state/favorites_notifier.dart';
+import 'package:bank_app/features/transfers/presentation/helpers/transfer_notifications.dart';
 import 'package:bank_app/features/transfers/presentation/state/transfer_notifier.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/colors_scope.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:bank_app/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +32,10 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   Account? _source;
   String? _formError;
 
+  /// Identificador de idempotencia de la transferencia en curso. Se conserva
+  /// entre reintentos y se renueva solo cuando la transferencia se completa.
+  String? _operationId;
+
   @override
   void dispose() {
     _accountController.dispose();
@@ -37,7 +45,9 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   }
 
   List<Account> _accounts() =>
-      ref.read(dashboardNotifierProvider).mapOrNull(loaded: (s) => s.accounts) ??
+      ref
+          .read(dashboardNotifierProvider)
+          .mapOrNull(loaded: (s) => s.accounts) ??
       const [];
 
   Future<String?> _askAlias(AppLocalizations t) {
@@ -89,8 +99,7 @@ class _TransferPageState extends ConsumerState<TransferPage> {
         content: Text(
           ok
               ? t.favoriteSaved
-              : (ref.read(favoritesNotifierProvider).error ??
-                    t.invalidAccount),
+              : (ref.read(favoritesNotifierProvider).error ?? t.invalidAccount),
         ),
       ),
     );
@@ -111,8 +120,9 @@ class _TransferPageState extends ConsumerState<TransferPage> {
 
   Future<void> _submit(AppLocalizations t) async {
     final source = _source ?? _accounts().firstOrNull;
-    final amount =
-        double.tryParse(_amountController.text.trim().replaceAll(',', '.'));
+    final amount = double.tryParse(
+      _amountController.text.trim().replaceAll(',', '.'),
+    );
     final dest = _accountController.text.trim();
 
     String? error;
@@ -126,12 +136,16 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     setState(() => _formError = error);
     if (error != null) return;
 
-    await ref.read(transferNotifierProvider.notifier).submit(
+    _operationId ??= generateOperationId();
+    await ref
+        .read(transferNotifierProvider.notifier)
+        .submit(
           TransferRequest(
             fromAccountNumber: source!.accountNumber,
             toAccountNumber: dest,
             amount: amount!,
             note: _noteController.text.trim(),
+            operationId: _operationId,
           ),
         );
   }
@@ -149,8 +163,21 @@ class _TransferPageState extends ConsumerState<TransferPage> {
 
     ref.listen<TransferState>(transferNotifierProvider, (_, next) {
       if (next is TransferSuccess) {
+        _operationId = null;
         ref.read(dashboardNotifierProvider.notifier).refreshDashboard();
         final fee = next.receipt.fee;
+        final sentAmount =
+            double.tryParse(
+              _amountController.text.trim().replaceAll(',', '.'),
+            ) ??
+            0;
+        notifyTransferDone(
+          ref,
+          t,
+          amount: sentAmount,
+          destination: _accountController.text,
+          fee: fee,
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -164,7 +191,13 @@ class _TransferPageState extends ConsumerState<TransferPage> {
       }
     });
 
-    final serverError = state is TransferError ? state.message : null;
+    final serverError = state is TransferError
+        ? localizedFailureMessage(
+            t,
+            reason: state.reason,
+            fallback: state.message,
+          )
+        : null;
     final loading = state is TransferLoading;
 
     return Scaffold(
@@ -182,9 +215,9 @@ class _TransferPageState extends ConsumerState<TransferPage> {
               value: source,
               isExpanded: true,
               underline: const SizedBox(),
-              dropdownColor: const Color(0xFF1A1F38),
-              style: const TextStyle(color: Colors.white),
-              iconEnabledColor: Colors.white,
+              dropdownColor: cardFill(context),
+              style: TextStyle(color: c.textPrimary),
+              iconEnabledColor: c.textPrimary,
               items: [
                 for (final a in accounts)
                   DropdownMenuItem(
@@ -217,7 +250,7 @@ class _TransferPageState extends ConsumerState<TransferPage> {
             const SizedBox(height: 12),
             Text(
               t.favorites,
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: c.textSecondary, fontSize: 12),
             ),
             const SizedBox(height: 4),
             Wrap(
@@ -225,14 +258,18 @@ class _TransferPageState extends ConsumerState<TransferPage> {
               children: [
                 for (final favorite in favorites)
                   InputChip(
-                    avatar: const Icon(Icons.star, size: 16, color: Colors.amber),
+                    avatar: const Icon(
+                      Icons.star,
+                      size: 16,
+                      color: Colors.amber,
+                    ),
                     label: Text(
                       favorite.alias,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: c.textPrimary),
                     ),
-                    backgroundColor: const Color(0xFF1A1F38),
+                    backgroundColor: cardFill(context),
                     side: BorderSide.none,
-                    deleteIconColor: Colors.white54,
+                    deleteIconColor: c.textSecondary,
                     onPressed: loading
                         ? null
                         : () => setState(
@@ -255,16 +292,13 @@ class _TransferPageState extends ConsumerState<TransferPage> {
           const SizedBox(height: 8),
           Text(
             t.feeInfo,
-            style: const TextStyle(color: Colors.white54, fontSize: 12),
+            style: TextStyle(color: c.textSecondary, fontSize: 12),
           ),
           _title(t.note),
           _field(t.optionalNote, _noteController, TextInputType.text),
           if (_formError != null || serverError != null) ...[
             const SizedBox(height: 16),
-            Text(
-              _formError ?? serverError!,
-              style: const TextStyle(color: Colors.redAccent),
-            ),
+            Text(_formError ?? serverError!, style: TextStyle(color: c.error)),
           ],
           const SizedBox(height: 30),
           SizedBox(
@@ -277,13 +311,10 @@ class _TransferPageState extends ConsumerState<TransferPage> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.send, color: Colors.white),
-              label: Text(
-                t.sendTransfer,
-                style: const TextStyle(color: Colors.white),
-              ),
+                  : Icon(Icons.send, color: c.onPrimary),
+              label: Text(t.sendTransfer, style: TextStyle(color: c.onPrimary)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0066FF),
+                backgroundColor: c.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -296,25 +327,25 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   }
 
   Widget _title(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8, top: 18),
-        child: Text(
-          text,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 8, top: 18),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: AppColorsScope.of(context).textSecondary,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+  );
 
   Widget _box(Widget child) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1F38),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: child,
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(
+      color: cardFill(context),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: child,
+  );
 
   Widget _field(
     String hint,
@@ -322,22 +353,21 @@ class _TransferPageState extends ConsumerState<TransferPage> {
     TextInputType type, {
     Widget? suffix,
     ValueChanged<String>? onChanged,
-  }) =>
-      TextField(
-        controller: ctrl,
-        keyboardType: type,
-        onChanged: onChanged,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white38),
-          suffixIcon: suffix,
-          filled: true,
-          fillColor: const Color(0xFF1A1F38),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-        ),
-      );
+  }) => TextField(
+    controller: ctrl,
+    keyboardType: type,
+    onChanged: onChanged,
+    style: TextStyle(color: AppColorsScope.of(context).textPrimary),
+    decoration: InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(color: AppColorsScope.of(context).textMuted),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: cardFill(context),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
 }

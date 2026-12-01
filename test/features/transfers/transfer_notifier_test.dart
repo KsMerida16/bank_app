@@ -49,8 +49,9 @@ void main() {
   });
 
   test('falla de regla de negocio -> TransferError con el mensaje', () async {
-    when(() => useCase(any()))
-        .thenThrow(const ValidationFailure('Saldo insuficiente.'));
+    when(
+      () => useCase(any()),
+    ).thenThrow(const ValidationFailure('Saldo insuficiente.'));
 
     await notifier.submit(request);
 

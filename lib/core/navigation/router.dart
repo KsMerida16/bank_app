@@ -6,6 +6,8 @@ import 'package:bank_app/features/dashboard/presentation/views/dashboard_view.da
 import 'package:bank_app/features/notifications/presentation/views/notifications_page.dart';
 import 'package:bank_app/features/settings/presentation/views/language_view.dart';
 import 'package:bank_app/features/settings/presentation/views/settings_view.dart';
+import 'package:bank_app/features/settings/presentation/views/theme_view.dart';
+import 'package:bank_app/features/transfers/presentation/assistant/assistant_page.dart';
 import 'package:bank_app/features/transfers/presentation/views/transfer_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,6 +85,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const TransferPage(),
       ),
       GoRoute(
+        name: Routes.assistant,
+        path: Routes.assistantLocation,
+        builder: (context, state) => const AssistantPage(),
+      ),
+      GoRoute(
         name: Routes.settings,
         path: Routes.settingsLocation,
         builder: (context, state) => const SettingsPage(),
@@ -91,6 +98,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: Routes.language,
         path: Routes.languageLocation,
         builder: (context, state) => const LanguagePage(),
+      ),
+      GoRoute(
+        name: Routes.theme,
+        path: Routes.themeLocation,
+        builder: (context, state) => const ThemePage(),
       ),
       GoRoute(
         name: Routes.profile,
@@ -126,9 +138,11 @@ abstract class Routes {
   static const String signin = 'signin';
   static const String dashboard = 'dashboard';
   static const String transfer = 'transfer';
+  static const String assistant = 'assistant';
   static const String history = 'history';
   static const String settings = 'settings';
   static const String language = 'language';
+  static const String theme = 'theme';
   static const String profile = 'profile';
   static const String contact = 'contact';
   static const String changePassword = 'changePassword';
@@ -139,9 +153,11 @@ abstract class Routes {
   static const String signinLocation = '/signin';
   static const String dashboardLocation = '/dashboard';
   static const String transferLocation = '/transfer';
+  static const String assistantLocation = '/assistant';
   static const String historyLocation = '/history';
   static const String settingsLocation = '/settings';
   static const String languageLocation = '/settings/language';
+  static const String themeLocation = '/settings/theme';
   static const String profileLocation = '/settings/profile';
   static const String contactLocation = '/settings/contact';
   static const String changePasswordLocation = '/settings/changePassword';

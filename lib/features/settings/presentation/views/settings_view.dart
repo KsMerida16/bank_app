@@ -1,5 +1,7 @@
 import 'package:bank_app/core/navigation/router.dart';
+import 'package:bank_app/features/settings/presentation/state/theme_mode_provider.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:bank_app/theme/colors_scope.dart';
 import 'package:bank_app/widgets/bottom_nav.dart';
 import 'package:bank_app/widgets/custom_app_bar.dart';
@@ -17,12 +19,13 @@ class SettingsPage extends ConsumerStatefulWidget {
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget sectionTitle(String title) {
+    final c = AppColorsScope.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: c.textSecondary,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
@@ -36,15 +39,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     String? trailing,
     String? routeName,
   }) {
+    final c = AppColorsScope.of(context);
     return ListTile(
-      title: Text(title, style: const TextStyle(color: Colors.white)),
+      title: Text(title, style: TextStyle(color: c.textPrimary)),
       trailing: trailing != null
-          ? Text(trailing, style: const TextStyle(color: Colors.white54))
-          : const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.white54,
-            ),
+          ? Text(trailing, style: TextStyle(color: c.textSecondary))
+          : Icon(Icons.arrow_forward_ios, size: 16, color: c.textSecondary),
       onTap: () {
         if (routeName != null) {
           context.pushNamed(routeName);
@@ -57,7 +57,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final c = AppColorsScope.of(context);
     final t = AppLocalizations.of(context)!;
-    final bg = _blend(c.surface, Colors.white.withValues(alpha: 0.03));
+    final bg = cardFill(context);
+    final themeMode = ref.watch(themeModeProvider);
+    final currentThemeLabel = switch (themeMode) {
+      ThemeMode.light => t.themeLight,
+      ThemeMode.dark => t.themeDark,
+      ThemeMode.system => t.themeSystem,
+    };
     final languageState = ref.watch(languageNotifierProvider);
     final currentLanguageLabel = languageState.locale.languageCode == 'es'
         ? t.spanish
@@ -85,11 +91,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   routeName: Routes.language,
                 ),
 
-                const Divider(color: Colors.white10),
+                Divider(color: c.divider),
 
                 settingsItem(context, t.myProfile, routeName: Routes.profile),
 
-                const Divider(color: Colors.white10),
+                Divider(color: c.divider),
 
                 settingsItem(context, t.contactus, routeName: Routes.contact),
               ],
@@ -113,18 +119,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   routeName: Routes.changePassword,
                 ),
 
-                const Divider(color: Colors.white10),
+                Divider(color: c.divider),
 
                 settingsItem(
                   context,
                   t.privatePolicy,
                   routeName: Routes.privacy,
                 ),
-                ListTile(
-                  title: Text(
-                    t.biometric,
-                    style: const TextStyle(color: Colors.white),
-                  ),
+
+                Divider(color: c.divider),
+
+                settingsItem(
+                  context,
+                  t.theme,
+                  trailing: currentThemeLabel,
+                  routeName: Routes.theme,
                 ),
               ],
             ),
@@ -187,6 +196,3 @@ class PrivacyPage extends StatelessWidget {
     );
   }
 }
-
-// Utilidad para mezclar colores con el surface actual (suaviza fondos).
-Color _blend(Color base, Color overlay) => Color.alphaBlend(overlay, base);

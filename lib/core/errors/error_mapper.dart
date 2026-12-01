@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 /// Traduce cualquier excepción de infraestructura a un [Failure] tipado.
-///
 /// Es idempotente: si ya recibe un [Failure], lo devuelve tal cual.
 /// [context] describe la operación (p. ej. "cargar movimientos") y se antepone
 /// a los errores no clasificados.
@@ -15,19 +14,25 @@ Failure mapToFailure(Object error, {String? context}) {
     return AuthFailure(_authMessage(error), code: error.code, cause: error);
   }
 
-    if (error is FirebaseFunctionsException) {
+  if (error is FirebaseFunctionsException) {
     final msg = error.message ?? 'No se pudo completar la operación.';
+    final details = error.details;
+    final reason = details is Map ? details['reason']?.toString() : null;
     switch (error.code) {
       case 'unauthenticated':
-        return AuthFailure('Tu sesión expiró. Inicia sesión de nuevo.',
-            code: error.code, cause: error);
+        return AuthFailure(
+          'Tu sesión expiró. Inicia sesión de nuevo.',
+          code: error.code,
+          cause: error,
+        );
       case 'permission-denied':
-        return PermissionFailure(msg, cause: error);
+        return PermissionFailure(msg, cause: error, reason: reason);
       case 'not-found':
-        return NotFoundFailure(msg, cause: error);
+        return NotFoundFailure(msg, cause: error, reason: reason);
       case 'invalid-argument':
       case 'failed-precondition':
-        return ValidationFailure(msg, cause: error);
+      case 'already-exists':
+        return ValidationFailure(msg, cause: error, reason: reason);
       case 'unavailable':
       case 'deadline-exceeded':
         return NetworkFailure(

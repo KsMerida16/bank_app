@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, Mapping
@@ -19,35 +20,55 @@ MAX_FEE = Decimal("50.00")
 GT_TZ = timezone(timedelta(hours=-6))
 
 
-class TransferError(Exception):
-    """Error de negocio. `code` equivale al código de `HttpsError`."""
+_OPERATION_ID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
-    def __init__(self, code: str, message: str) -> None:
+
+class TransferError(Exception):
+    """Error de negocio.
+
+    `code` equivale al código de `HttpsError`. `reason` es un identificador
+    estable (no depende del idioma) para que la app muestre el mensaje
+    traducido; `message` queda como texto de respaldo en español.
+    """
+
+    def __init__(self, code: str, message: str, reason: str | None = None) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
+        self.reason = reason
 
 
 def parse_amount(raw: Any) -> Decimal:
     """Convierte el monto recibido y valida que sea un importe razonable."""
     if raw is None or isinstance(raw, bool):
-        raise TransferError("invalid-argument", "El monto es obligatorio.")
+        raise TransferError(
+            "invalid-argument", "El monto es obligatorio.", "amount_invalid"
+        )
     try:
         value = Decimal(str(raw))
     except (InvalidOperation, ValueError):
-        raise TransferError("invalid-argument", "El monto no es válido.") from None
+        raise TransferError(
+            "invalid-argument", "El monto no es válido.", "amount_invalid"
+        ) from None
     if not value.is_finite():
-        raise TransferError("invalid-argument", "El monto no es válido.")
+        raise TransferError(
+            "invalid-argument", "El monto no es válido.", "amount_invalid"
+        )
     if value <= 0:
-        raise TransferError("invalid-argument", "El monto debe ser mayor que cero.")
+        raise TransferError(
+            "invalid-argument", "El monto debe ser mayor que cero.", "amount_positive"
+        )
     if value != value.quantize(CENT, rounding=ROUND_HALF_UP):
         raise TransferError(
-            "invalid-argument", "El monto admite como máximo 2 decimales."
+            "invalid-argument",
+            "El monto admite como máximo 2 decimales.",
+            "amount_decimals",
         )
     if value > MAX_TRANSFER_AMOUNT:
         raise TransferError(
             "invalid-argument",
             f"El monto máximo por transferencia es Q {MAX_TRANSFER_AMOUNT:,.2f}.",
+            "amount_max",
         )
     return value.quantize(CENT)
 
@@ -57,8 +78,32 @@ def clean_note(raw: Any) -> str:
     if raw is None:
         return ""
     if not isinstance(raw, str):
-        raise TransferError("invalid-argument", "La nota no es válida.")
+        raise TransferError("invalid-argument", "La nota no es válida.", "note_invalid")
     return " ".join(raw.split())[:MAX_NOTE_LENGTH]
+
+
+def clean_operation_id(raw: Any) -> str | None:
+    """Identificador de idempotencia opcional enviado por la app.
+
+    Si el mismo identificador llega otra vez (reintento, doble toque o
+    respuesta perdida) la transferencia no se repite.
+    """
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not _OPERATION_ID.fullmatch(raw.strip()):
+        raise TransferError(
+            "invalid-argument",
+            "El identificador de la operación no es válido.",
+            "operation_invalid",
+        )
+    return raw.strip()
+
+
+def operation_fingerprint(
+    source_number: str, dest_number: str, amount: Decimal
+) -> dict[str, str]:
+    """Datos que identifican qué se pidió con un identificador de operación."""
+    return {"from": source_number, "to": dest_number, "amount": str(amount)}
 
 
 def calculate_fee(
@@ -84,25 +129,34 @@ def validate_transfer(
 ) -> None:
     """Valida la transferencia. Lanza `TransferError` si no se puede hacer."""
     if source is None:
-        raise TransferError("not-found", "La cuenta de origen no existe.")
+        raise TransferError(
+            "not-found", "La cuenta de origen no existe.", "source_not_found"
+        )
     if dest is None:
-        raise TransferError("not-found", "La cuenta de destino no existe.")
+        raise TransferError(
+            "not-found", "La cuenta de destino no existe.", "dest_not_found"
+        )
     if source.get("user_id") != uid:
         raise TransferError(
-            "permission-denied", "La cuenta de origen no te pertenece."
+            "permission-denied", "La cuenta de origen no te pertenece.", "not_owner"
         )
     if source_id == dest_id:
         raise TransferError(
-            "invalid-argument", "La cuenta de origen y destino son la misma."
+            "invalid-argument",
+            "La cuenta de origen y destino son la misma.",
+            "same_account",
         )
     if source.get("currency") != dest.get("currency"):
         raise TransferError(
-            "failed-precondition", "Las cuentas deben tener la misma moneda."
+            "failed-precondition",
+            "Las cuentas deben tener la misma moneda.",
+            "currency_mismatch",
         )
     if _balance(source) < amount + fee:
         raise TransferError(
             "failed-precondition",
             "Saldo insuficiente (el monto más la comisión supera tu saldo).",
+            "insufficient_funds",
         )
 
 

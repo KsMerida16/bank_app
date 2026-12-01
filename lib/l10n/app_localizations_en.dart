@@ -307,4 +307,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidAlias => 'Enter an alias (max 30 characters)';
+
+  @override
+  String get transferNotifTitle => 'Transfer completed';
+
+  @override
+  String transferNotifBody(Object account, Object amount) {
+    return 'You sent Q $amount to account $account.';
+  }
+
+  @override
+  String transferNotifBodyFee(Object account, Object amount, Object fee) {
+    return 'You sent Q $amount to account $account. Fee: Q $fee.';
+  }
+
+  @override
+  String get assistantTitle => 'Assistant';
+
+  @override
+  String get assistantGreeting => 'Hi, I am your assistant. Pick an option with the buttons. I never move money unless you confirm it.';
+
+  @override
+  String get assistantOptionBalance => 'Check balance';
+
+  @override
+  String get assistantOptionTransfer => 'Make a transfer';
+
+  @override
+  String get assistantOptionFavorites => 'My favorite accounts';
+
+  @override
+  String get assistantOptionHelp => 'What can you do?';
+
+  @override
+  String assistantHelp(Object limit) {
+    return 'I can show your balances and favorite accounts, and guide you step by step through a transfer. I always ask for confirmation before moving money. For amounts above Q $limit, use the transfer form or visit your branch.';
+  }
+
+  @override
+  String assistantBalanceLine(Object account, Object balance, Object type) {
+    return '$type $account: Q $balance';
+  }
+
+  @override
+  String assistantFavoriteLine(Object account, Object alias) {
+    return '$alias · $account';
+  }
+
+  @override
+  String get assistantNoFavorites => 'You have no favorite accounts yet. You can save them with the star on the transfer form.';
+
+  @override
+  String get assistantAskDestination => 'Who do you want to transfer to? Pick a favorite or another account.';
+
+  @override
+  String get assistantOtherAccount => 'Another account';
+
+  @override
+  String get assistantAskDestinationNumber => 'Type the destination account number (digits only).';
+
+  @override
+  String get assistantInvalidNumber => 'That number is not valid. Use 6 to 20 digits, with no letters or spaces.';
+
+  @override
+  String get assistantAskSource => 'Which account do you want to send from?';
+
+  @override
+  String assistantAskAmount(Object limit) {
+    return 'How much do you want to send? The assistant allows up to Q $limit.';
+  }
+
+  @override
+  String get assistantInvalidAmount => 'Type a valid amount: greater than 0 and with up to 2 decimals.';
+
+  @override
+  String assistantAmountTooHigh(Object limit) {
+    return 'For security, the assistant does not process amounts above Q $limit.';
+  }
+
+  @override
+  String assistantSummary(Object amount, Object destination, Object source) {
+    return 'You are about to send Q $amount from account $source to $destination. From Q 500.00 to third parties a 1 % fee applies (maximum Q 50.00). Do you confirm?';
+  }
+
+  @override
+  String get assistantConfirm => 'Confirm';
+
+  @override
+  String get assistantCancelled => 'Done, I cancelled the operation. No money was moved.';
+
+  @override
+  String assistantTransferDone(Object balance) {
+    return 'Transfer completed. The new balance of your source account is Q $balance.';
+  }
+
+  @override
+  String assistantTransferDoneFee(Object balance, Object fee) {
+    return 'Transfer completed. The new balance of your source account is Q $balance. Fee charged: Q $fee.';
+  }
+
+  @override
+  String assistantTransferFailed(Object reason) {
+    return 'It could not be completed: $reason You can try again or cancel.';
+  }
+
+  @override
+  String get assistantEscalate => 'This needs help from a person. Use the transfer form or contact your branch. No money was moved.';
+
+  @override
+  String get assistantInputHint => 'Type here';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get errInsufficientFunds => 'Insufficient funds: the amount plus the fee exceeds your balance.';
+
+  @override
+  String get errSourceNotFound => 'The source account does not exist.';
+
+  @override
+  String get errDestNotFound => 'The destination account does not exist.';
+
+  @override
+  String get errNotOwner => 'The source account does not belong to you.';
+
+  @override
+  String get errSameAccount => 'The source and destination accounts are the same.';
+
+  @override
+  String get errCurrencyMismatch => 'Both accounts must have the same currency.';
+
+  @override
+  String get errAmountInvalid => 'The amount is not valid.';
+
+  @override
+  String get errAmountPositive => 'The amount must be greater than zero.';
+
+  @override
+  String get errAmountDecimals => 'The amount allows at most 2 decimals.';
+
+  @override
+  String get errAmountMax => 'The maximum amount per transfer is Q 50,000.00.';
+
+  @override
+  String get errNoteInvalid => 'The note is not valid.';
+
+  @override
+  String get errOperationInvalid => 'The operation could not be identified. Please try again.';
+
+  @override
+  String get errOperationConflict => 'This operation was already used with different data. Start a new transfer.';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'Use system setting';
+
+  @override
+  String get themeHint => 'With the system option, the app looks dark or light depending on your phone settings.';
 }

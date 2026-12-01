@@ -2,10 +2,10 @@ import 'package:bank_app/core/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/receive_sheet.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';
-import 'package:bank_app/features/dashboard/presentation/widgets/color_utils.dart';
 import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/app_colors.dart';
 import 'package:bank_app/theme/colors_scope.dart';
+import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,6 +44,11 @@ class QuickActionsRow extends ConsumerWidget {
           ),
         ),
         _QuickAction(
+          icon: Icons.support_agent,
+          label: t.assistantTitle,
+          onTap: () => context.goNamed(Routes.assistant),
+        ),
+        _QuickAction(
           icon: Icons.refresh_outlined,
           label: t.refresh,
           onTap: () =>
@@ -64,7 +69,7 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColorsScope.of(context);
-    final bg = blendColors(c.surface, Colors.white.withValues(alpha: 0.03));
+    final bg = cardFill(context);
 
     return Column(
       children: [

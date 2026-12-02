@@ -1,5 +1,5 @@
 import 'dart:ui' as ui show FontFeature;
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/color_utils.dart';
 import 'package:bank_app/theme/app_colors.dart';
 import 'package:bank_app/theme/theme_helpers.dart';

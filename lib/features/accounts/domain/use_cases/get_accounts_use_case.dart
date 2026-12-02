@@ -1,5 +1,5 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
-import 'package:bank_app/core/accounts/domain/repositories/accounts_repository.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/repositories/accounts_repository.dart';
 
 class GetAccountsUseCase {
   GetAccountsUseCase({required AccountsRepository accountsRepository})

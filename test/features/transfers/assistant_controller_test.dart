@@ -1,7 +1,7 @@
 // Casos tipo "evals" del asistente guiado (docs/ASISTENTE-EVALS.md).
 // Meta: cero transferencias sin confirmación y cero acciones por texto
 // malicioso, en todas las ejecuciones.
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:bank_app/features/transfers/domain/assistant/assistant_models.dart';
 import 'package:bank_app/features/transfers/domain/entities/favorite_account.dart';

@@ -1,5 +1,5 @@
 import 'package:bank_app/core/di/core_providers.dart';
-import 'package:bank_app/core/users/domain/entities/user.dart';
+import 'package:bank_app/features/users/domain/entities/user.dart';
 import 'package:bank_app/features/auth/di/auth_providers.dart';
 import 'package:bank_app/features/auth/domain/repositories/authentication_repository.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_notifier.dart';

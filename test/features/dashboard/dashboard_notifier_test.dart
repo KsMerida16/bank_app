@@ -1,10 +1,10 @@
-import 'package:bank_app/core/accounts/domain/entities/bank_card.dart';
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
-import 'package:bank_app/core/accounts/domain/use_cases/get_accounts_use_case.dart';
-import 'package:bank_app/core/accounts/domain/use_cases/get_cards_use_case.dart';
+import 'package:bank_app/features/accounts/domain/entities/bank_card.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/use_cases/get_accounts_use_case.dart';
+import 'package:bank_app/features/accounts/domain/use_cases/get_cards_use_case.dart';
 import 'package:bank_app/core/constants/app_firebase_tables.dart';
-import 'package:bank_app/core/users/domain/entities/user.dart';
-import 'package:bank_app/core/users/domain/use_cases/get_user_use_case.dart';
+import 'package:bank_app/features/users/domain/entities/user.dart';
+import 'package:bank_app/features/users/domain/use_cases/get_user_use_case.dart';
 import 'package:bank_app/features/dashboard/domain/entities/movement.dart';
 import 'package:bank_app/features/dashboard/domain/use_cases/get_movs_by_page_use_case.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';

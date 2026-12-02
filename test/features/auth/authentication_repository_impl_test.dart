@@ -1,6 +1,6 @@
 import 'package:bank_app/core/errors/failures.dart';
-import 'package:bank_app/core/users/data/data_sources/firestore_users_data_source.dart';
-import 'package:bank_app/core/users/data/models/user_model.dart';
+import 'package:bank_app/features/users/data/data_sources/firestore_users_data_source.dart';
+import 'package:bank_app/features/users/data/models/user_model.dart';
 import 'package:bank_app/features/auth/data/data_sources/firebase_authentication_data_source.dart';
 import 'package:bank_app/features/auth/data/models/auth_model.dart';
 import 'package:bank_app/features/auth/data/models/user_password_model.dart';

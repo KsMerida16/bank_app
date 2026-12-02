@@ -1,4 +1,4 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/logging/app_logger.dart';
 import 'package:bank_app/core/utils/mask.dart';
@@ -27,19 +27,6 @@ final assistantControllerProvider =
       ),
     );
 
-/// Asistente de transferencias con dos entradas:
-/// - Flujo guiado (workflow): el código define los pasos y el usuario solo
-///   elige opciones o escribe un dato que se valida.
-/// - Texto libre ([askAi]): un modelo de lenguaje en el servidor entiende la
-///   consulta y elige herramientas (tipo MCP). Solo puede *preparar* una
-///   transferencia; la app la valida otra vez y el usuario la confirma.
-///
-/// Límites (defensa en capas):
-/// - L1: nunca se transfiere sin que el usuario confirme el resumen.
-/// - L2: lo escrito por el usuario es un dato, nunca una instrucción.
-/// - E1: montos mayores a [maxAmount] se derivan a una persona/al formulario.
-/// - E2: tras [maxFailedAttempts] fallos seguidos se detiene y se deriva.
-/// El servidor (Cloud Function) valida de nuevo todo, incluida la comisión.
 class AssistantController extends StateNotifier<AssistantState> {
   AssistantController({
     required List<Account> Function() loadAccounts,

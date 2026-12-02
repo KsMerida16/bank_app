@@ -1,7 +1,7 @@
 import 'package:bank_app/core/constants/app_firebase_tables.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/errors/failures.dart';
-import 'package:bank_app/core/users/data/models/user_model.dart';
+import 'package:bank_app/features/users/data/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FirestoreUsersDataSource {

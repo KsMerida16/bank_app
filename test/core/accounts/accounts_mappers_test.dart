@@ -1,6 +1,6 @@
-import 'package:bank_app/core/accounts/data/mappers/accounts_mappers.dart';
-import 'package:bank_app/core/accounts/data/models/account_model.dart';
-import 'package:bank_app/core/accounts/data/models/card_model.dart';
+import 'package:bank_app/features/accounts/data/mappers/accounts_mappers.dart';
+import 'package:bank_app/features/accounts/data/models/account_model.dart';
+import 'package:bank_app/features/accounts/data/models/card_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

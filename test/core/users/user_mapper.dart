@@ -1,5 +1,5 @@
-import 'package:bank_app/core/users/data/mappers/user_mapper.dart';
-import 'package:bank_app/core/users/data/models/user_model.dart';
+import 'package:bank_app/features/users/data/mappers/user_mapper.dart';
+import 'package:bank_app/features/users/data/models/user_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

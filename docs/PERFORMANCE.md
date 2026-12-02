@@ -8,6 +8,7 @@
 | Estado | Providers `autoDispose` en transferencias y favoritas; el estado se libera al salir de la pantalla | `transfer_notifier.dart`, `favorites_notifier.dart` |
 | Protección ante cargas repetidas | Versiones de selección (`_selectionVersion`) para descartar respuestas viejas al cambiar de tarjeta | `dashboard_notifier.dart` |
 | Reconstrucciones | `select` en el router para no reconstruirlo con cada cambio de sesión | `router.dart` |
+| Catálogos | Caché en memoria por tabla: una sola consulta a Firestore por sesión | `catalogs_repository_impl.dart` |
 | Operación crítica | Transferencia atómica en una sola transacción del servidor (menos viajes de red) | `functions/main.py` |
 
 ## Medición (completar con tus números)
@@ -42,6 +43,5 @@ Anota el uso tras abrir el dashboard y tras entrar y salir 5 veces de la pantall
 | Memoria tras 5 entradas a transferencias | | | |
 
 ## Mejoras futuras
-- Caché de catálogos para no consultarlos en cada sesión.
 - Medir en un dispositivo físico y con Firebase real.
 - Persistencia local del historial de notificaciones.

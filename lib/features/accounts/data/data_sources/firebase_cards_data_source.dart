@@ -1,4 +1,4 @@
-import 'package:bank_app/core/accounts/data/models/card_model.dart';
+import 'package:bank_app/features/accounts/data/models/card_model.dart';
 import 'package:bank_app/core/constants/app_firebase_tables.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

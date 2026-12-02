@@ -1,7 +1,7 @@
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:bank_app/core/logging/app_logger.dart';
-import 'package:bank_app/core/users/data/models/user_model.dart';
+import 'package:bank_app/features/users/data/models/user_model.dart';
 import 'package:bank_app/features/auth/data/models/auth_model.dart';
 import 'package:bank_app/features/auth/data/models/user_password_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';

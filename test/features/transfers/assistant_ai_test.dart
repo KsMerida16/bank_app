@@ -1,4 +1,4 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/transfers/domain/assistant/assistant_models.dart';
 import 'package:bank_app/features/transfers/domain/entities/favorite_account.dart';
 import 'package:bank_app/features/transfers/domain/entities/transfer_receipt.dart';

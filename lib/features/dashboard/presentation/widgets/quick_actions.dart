@@ -1,4 +1,4 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/dashboard/presentation/widgets/receive_sheet.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';

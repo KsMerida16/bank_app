@@ -1,5 +1,5 @@
-import 'package:bank_app/core/users/domain/entities/user.dart';
-import 'package:bank_app/core/users/domain/repositories/users_repository.dart';
+import 'package:bank_app/features/users/domain/entities/user.dart';
+import 'package:bank_app/features/users/domain/repositories/users_repository.dart';
 
 class GetUserUseCase {
   GetUserUseCase({required UsersRepository usersRepository})

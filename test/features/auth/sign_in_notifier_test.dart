@@ -1,4 +1,4 @@
-import 'package:bank_app/core/users/domain/entities/user.dart';
+import 'package:bank_app/features/users/domain/entities/user.dart';
 import 'package:bank_app/features/auth/domain/repositories/authentication_repository.dart';
 import 'package:bank_app/features/auth/domain/use_cases/signed_in_use_case.dart';
 import 'package:bank_app/features/auth/domain/use_cases/sing_in_use_case.dart';

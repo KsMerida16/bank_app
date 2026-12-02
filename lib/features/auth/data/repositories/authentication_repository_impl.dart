@@ -1,9 +1,9 @@
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:bank_app/core/logging/app_logger.dart';
-import 'package:bank_app/core/users/data/data_sources/firestore_users_data_source.dart';
-import 'package:bank_app/core/users/data/mappers/user_mapper.dart';
-import 'package:bank_app/core/users/domain/entities/user.dart';
+import 'package:bank_app/features/users/data/data_sources/firestore_users_data_source.dart';
+import 'package:bank_app/features/users/data/mappers/user_mapper.dart';
+import 'package:bank_app/features/users/domain/entities/user.dart';
 import 'package:bank_app/features/auth/data/data_sources/firebase_authentication_data_source.dart';
 import 'package:bank_app/features/auth/data/models/user_password_model.dart';
 import 'package:bank_app/features/auth/domain/repositories/authentication_repository.dart';

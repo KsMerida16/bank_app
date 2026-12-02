@@ -15,9 +15,10 @@ Future<void> notifyTransferDone(
 }) {
   final account = maskAccount(destination);
   final value = amount.toStringAsFixed(2);
+  // Los parámetros generados van en orden alfabético: (account, amount, fee).
   final message = fee > 0
-      ? t.transferNotifBodyFee(value, account, fee.toStringAsFixed(2))
-      : t.transferNotifBody(value, account);
+      ? t.transferNotifBodyFee(account, value, fee.toStringAsFixed(2))
+      : t.transferNotifBody(account, value);
   return ref
       .read(actionNotificationsProvider)
       .notify(

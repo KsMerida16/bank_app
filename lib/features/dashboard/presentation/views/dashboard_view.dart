@@ -1,5 +1,5 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
-import 'package:bank_app/core/accounts/domain/entities/bank_card.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/bank_card.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_notifier.dart';
 import 'package:bank_app/features/dashboard/domain/entities/movement.dart';

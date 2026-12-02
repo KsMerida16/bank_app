@@ -1,4 +1,4 @@
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/errors/failure_text.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/core/utils/operation_id.dart';
@@ -32,8 +32,6 @@ class _TransferPageState extends ConsumerState<TransferPage> {
   Account? _source;
   String? _formError;
 
-  /// Identificador de idempotencia de la transferencia en curso. Se conserva
-  /// entre reintentos y se renueva solo cuando la transferencia se completa.
   String? _operationId;
 
   @override

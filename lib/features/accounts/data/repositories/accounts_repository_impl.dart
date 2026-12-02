@@ -1,7 +1,7 @@
-import 'package:bank_app/core/accounts/data/data_sources/firebase_accounts_data_source.dart';
-import 'package:bank_app/core/accounts/data/mappers/accounts_mappers.dart';
-import 'package:bank_app/core/accounts/domain/entities/account.dart';
-import 'package:bank_app/core/accounts/domain/repositories/accounts_repository.dart';
+import 'package:bank_app/features/accounts/data/data_sources/firebase_accounts_data_source.dart';
+import 'package:bank_app/features/accounts/data/mappers/accounts_mappers.dart';
+import 'package:bank_app/features/accounts/domain/entities/account.dart';
+import 'package:bank_app/features/accounts/domain/repositories/accounts_repository.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
 
 class AccountsRepositoryImpl implements AccountsRepository {

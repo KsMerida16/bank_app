@@ -10,13 +10,23 @@ class CatalogsRepositoryImpl implements CatalogRepository {
 
   final FirebaseCatalogsDataSource _firebaseCatalogsDataSource;
 
+  /// Caché en memoria por tabla: los catálogos casi no cambian durante la
+  /// sesión, así que se consultan una sola vez (menos lecturas a Firestore).
+  final Map<String, List<Catalog>> _cache = {};
+
   @override
   Future<List<Catalog>> getCatalogsByTable(String tableName) async {
+    final cached = _cache[tableName];
+    if (cached != null) return cached;
     try {
       final catalogModels = await _firebaseCatalogsDataSource.getCatalogByTable(
         tableName,
       );
-      return catalogModels.map(Catalog.fromModel).toList();
+      final catalogs = List<Catalog>.unmodifiable(
+        catalogModels.map(Catalog.fromModel),
+      );
+      _cache[tableName] = catalogs;
+      return catalogs;
     } catch (e) {
       throw mapToFailure(e, context: 'cargar catálogos');
     }

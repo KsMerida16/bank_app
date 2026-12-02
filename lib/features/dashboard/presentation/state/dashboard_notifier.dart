@@ -1,9 +1,9 @@
-import 'package:bank_app/core/accounts/domain/use_cases/get_accounts_use_case.dart';
-import 'package:bank_app/core/accounts/domain/use_cases/get_cards_use_case.dart';
+import 'package:bank_app/features/accounts/domain/use_cases/get_accounts_use_case.dart';
+import 'package:bank_app/features/accounts/domain/use_cases/get_cards_use_case.dart';
 import 'package:bank_app/core/constants/app_firebase_tables.dart';
 import 'package:bank_app/core/di/core_providers.dart';
 import 'package:bank_app/core/logging/app_logger.dart';
-import 'package:bank_app/core/users/domain/use_cases/get_user_use_case.dart';
+import 'package:bank_app/features/users/domain/use_cases/get_user_use_case.dart';
 import 'package:bank_app/features/dashboard/di/dashboard_providers.dart';
 import 'package:bank_app/features/dashboard/domain/entities/movement.dart';
 import 'package:bank_app/features/dashboard/domain/use_cases/get_movs_by_page_use_case.dart';
@@ -82,64 +82,45 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   }
 
   Future<void> loadMoreMovements() async {
-    final currentState = state.maybeWhen(
-      loaded:
-          (
-            user,
-            accounts,
-            cards,
-            movements,
-            hasMoreMovements,
-            isLoadingMoreMovements,
-            lastMovementTimestamp,
-          ) => state,
-      orElse: () => null,
-    );
+    final current = state.maybeMap(loaded: (s) => s, orElse: () => null);
+    if (current == null) return;
 
-    if (currentState == null) return;
-
-    final currentLoadedState = currentState as dynamic;
     final userId = _lastUserId;
     if (userId == null || userId.isEmpty) return;
-    if (currentLoadedState.isLoadingMoreMovements ||
-        !currentLoadedState.hasMoreMovements) {
-      return;
-    }
+    if (current.isLoadingMoreMovements || !current.hasMoreMovements) return;
 
-    state = currentLoadedState.copyWith(isLoadingMoreMovements: true);
+    state = current.copyWith(isLoadingMoreMovements: true);
     final version = _selectionVersion;
 
     try {
       final newMovements = await _getMovementsUseCase.call(
         userId,
         AppFirebasePaginationConstants.defaultLimit,
-        currentLoadedState.lastMovementTimestamp ?? '',
+        current.lastMovementTimestamp ?? '',
         productId: _selectedProductId,
       );
 
       // Si mientras tanto se cambió de cuenta o tarjeta, esta página es vieja.
       if (version != _selectionVersion) return;
 
-      final existingTimestamps =
-          (currentLoadedState.movements as List<Movement>)
-              .map((movement) => movement.timestamp)
-              .toSet();
+      final existingTimestamps = current.movements
+          .map((movement) => movement.timestamp)
+          .toSet();
 
-      final mergedMovements =
-          List<Movement>.from(currentLoadedState.movements as List<Movement>)
-            ..addAll(
-              newMovements.where(
-                (movement) => !existingTimestamps.contains(movement.timestamp),
-              ),
-            );
+      final mergedMovements = List<Movement>.from(current.movements)
+        ..addAll(
+          newMovements.where(
+            (movement) => !existingTimestamps.contains(movement.timestamp),
+          ),
+        );
 
       final hasMore =
           newMovements.length == AppFirebasePaginationConstants.defaultLimit;
       final lastTimestamp = mergedMovements.isNotEmpty
           ? mergedMovements.last.timestamp
-          : currentLoadedState.lastMovementTimestamp;
+          : current.lastMovementTimestamp;
 
-      state = currentLoadedState.copyWith(
+      state = current.copyWith(
         movements: mergedMovements,
         hasMoreMovements: hasMore,
         isLoadingMoreMovements: false,
@@ -150,7 +131,7 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       // se conserva lo mostrado y se permite reintentar con "cargar más".
       AppLogger.error('Fallo la paginación de movimientos', e, st);
       if (version != _selectionVersion) return;
-      state = currentLoadedState.copyWith(isLoadingMoreMovements: false);
+      state = current.copyWith(isLoadingMoreMovements: false);
     }
   }
 

@@ -1,5 +1,6 @@
 import 'package:bank_app/core/errors/failure_text.dart';
 import 'package:bank_app/core/navigation/router.dart';
+import 'package:bank_app/core/utils/plain_text.dart';
 import 'package:bank_app/core/utils/mask.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_notifier.dart';
 import 'package:bank_app/features/dashboard/presentation/state/dashboard_state.dart';
@@ -14,8 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Asistente guiado: conversación basada en botones para consultar saldos,
-/// ver favoritas y transferir con confirmación. No usa un modelo de lenguaje.
+/// Asistente: botones para consultar saldos, ver favoritas y transferir, y una
+/// caja de texto libre atendida por IA. Siempre confirma antes de mover dinero.
 class AssistantPage extends ConsumerStatefulWidget {
   const AssistantPage({super.key});
 
@@ -118,8 +119,13 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
           default:
             return '';
         }
+      case AssistantMessageKind.aiUnavailable:
+        return t.assistantAiUnavailable;
+      case AssistantMessageKind.aiText:
+        // Dato del modelo: texto plano, sin Markdown.
+        return toPlainText(p['text'] ?? '');
       case AssistantMessageKind.userText:
-        // Dato del usuario: se muestra siempre como texto plano.
+        // Dato del usuario: siempre texto plano.
         return p['text'] ?? '';
     }
   }
@@ -177,6 +183,12 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       );
     }
 
+    // Puntos animados mientras la IA piensa (como "escribiendo...").
+    final aiThinking =
+        state.busy &&
+        state.messages.isNotEmpty &&
+        state.messages.last.kind == AssistantMessageKind.userText;
+
     Widget option(String label, VoidCallback? onPressed) => ActionChip(
       label: Text(label, style: const TextStyle(fontSize: 16)),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -187,6 +199,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       required TextInputType type,
       required void Function(String) onSend,
       int? maxLength,
+      String? hint,
     }) => Row(
       children: [
         Expanded(
@@ -197,7 +210,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             enabled: !state.busy,
             style: TextStyle(color: c.textPrimary, fontSize: 16),
             decoration: InputDecoration(
-              hintText: t.assistantInputHint,
+              hintText: hint ?? t.assistantInputHint,
               counterText: '',
               filled: true,
               fillColor: c.fieldFill,
@@ -224,14 +237,32 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     Widget actions() {
       switch (state.step) {
         case AssistantStep.menu:
-          return Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              option(t.assistantOptionBalance, controller.showBalances),
-              option(t.assistantOptionTransfer, controller.startTransfer),
-              option(t.assistantOptionFavorites, controller.showFavorites),
-              option(t.assistantOptionHelp, controller.showHelp),
+              inputRow(
+                type: TextInputType.text,
+                onSend: controller.askAi,
+                maxLength: AssistantController.maxAiMessageLength,
+                hint: t.assistantAiHint,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    option(t.assistantOptionBalance, controller.showBalances),
+                    option(t.assistantOptionTransfer, controller.startTransfer),
+                    option(
+                      t.assistantOptionFavorites,
+                      controller.showFavorites,
+                    ),
+                    option(t.assistantOptionHelp, controller.showHelp),
+                  ],
+                ),
+              ),
             ],
           );
         case AssistantStep.pickDestination:
@@ -320,15 +351,90 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               child: ListView(
                 controller: _scroll,
                 padding: const EdgeInsets.all(16),
-                children: [for (final m in state.messages) bubble(m)],
+                children: [
+                  for (final m in state.messages) bubble(m),
+                  if (aiThinking) const _TypingBubble(),
+                ],
               ),
             ),
-            if (state.busy) const LinearProgressIndicator(),
+            if (state.busy && !aiThinking) const LinearProgressIndicator(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: actions(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Burbuja con tres puntos que suben y bajan, como el indicador de
+/// "escribiendo" de los chats.
+class _TypingBubble extends StatefulWidget {
+  const _TypingBubble();
+
+  @override
+  State<_TypingBubble> createState() => _TypingBubbleState();
+}
+
+class _TypingBubbleState extends State<_TypingBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorsScope.of(context);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        key: const ValueKey('assistant_typing'),
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Padding(
+                    padding: EdgeInsets.only(right: i < 2 ? 6 : 0),
+                    child: _dot(c.textSecondary, i),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _dot(Color color, int index) {
+    // Cada punto va desfasado un tercio del ciclo.
+    final t = (_controller.value + (2 - index) / 3) % 1.0;
+    final wave = t < 0.5 ? t * 2 : (1 - t) * 2; // 0 -> 1 -> 0
+    return Transform.translate(
+      offset: Offset(0, -5 * wave),
+      child: Opacity(
+        opacity: 0.35 + 0.65 * wave,
+        child: Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
       ),
     );

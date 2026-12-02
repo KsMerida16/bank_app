@@ -23,11 +23,16 @@ final assistantControllerProvider =
             const [],
         loadFavorites: () => ref.read(favoritesNotifierProvider).items,
         transfer: (request) => ref.read(transferFundsUseCaseProvider)(request),
+        ask: ref.read(assistantAiProvider),
       ),
     );
 
-/// Flujo guiado (workflow, no agente): el código define los pasos y el usuario
-/// solo elige opciones o escribe un dato que se valida.
+/// Asistente de transferencias con dos entradas:
+/// - Flujo guiado (workflow): el código define los pasos y el usuario solo
+///   elige opciones o escribe un dato que se valida.
+/// - Texto libre ([askAi]): un modelo de lenguaje en el servidor entiende la
+///   consulta y elige herramientas (tipo MCP). Solo puede *preparar* una
+///   transferencia; la app la valida otra vez y el usuario la confirma.
 ///
 /// Límites (defensa en capas):
 /// - L1: nunca se transfiere sin que el usuario confirme el resumen.
@@ -40,8 +45,10 @@ class AssistantController extends StateNotifier<AssistantState> {
     required List<Account> Function() loadAccounts,
     required List<FavoriteAccount> Function() loadFavorites,
     required Future<TransferReceipt> Function(TransferRequest) transfer,
+    AskAssistant? ask,
     String Function()? generateId,
   }) : _loadAccounts = loadAccounts,
+       _ask = ask,
        _loadFavorites = loadFavorites,
        _transfer = transfer,
        _generateId = generateId ?? generateOperationId,
@@ -49,6 +56,8 @@ class AssistantController extends StateNotifier<AssistantState> {
 
   static const double maxAmount = 5000;
   static const int maxFailedAttempts = 2;
+  static const int maxAiMessageLength = 300;
+  static const int _maxAiHistory = 10;
   static const int _maxEchoLength = 40;
   static final _accountPattern = RegExp(r'^[0-9]{6,20}$');
   static final _amountPattern = RegExp(r'^[0-9]+([.,][0-9]{1,2})?$');
@@ -57,6 +66,8 @@ class AssistantController extends StateNotifier<AssistantState> {
   final List<FavoriteAccount> Function() _loadFavorites;
   final Future<TransferReceipt> Function(TransferRequest) _transfer;
   final String Function() _generateId;
+  final AskAssistant? _ask;
+  final List<AiTurn> _aiHistory = [];
 
   /// Identificador de idempotencia de la transferencia en curso: se conserva
   /// entre reintentos y se descarta al terminar, cancelar o derivar.
@@ -116,6 +127,125 @@ class AssistantController extends StateNotifier<AssistantState> {
         ...state.messages,
         _action('help'),
         const AssistantMessage(AssistantMessageKind.help),
+      ],
+    );
+  }
+
+  // ── Texto libre con IA ────────────────────────────────────────────────────
+
+  /// Envía una consulta en lenguaje natural. Lo que responda el modelo es solo
+  /// texto; si deja una transferencia preparada, se revalida aquí y se pasa al
+  /// resumen de confirmación (L1). Nada se envía al servidor de transferencias
+  /// hasta que el usuario confirme.
+  Future<void> askAi(String raw) async {
+    final text = raw.trim();
+    if (state.busy || state.step != AssistantStep.menu || text.isEmpty) return;
+    final message = text.length > maxAiMessageLength
+        ? text.substring(0, maxAiMessageLength)
+        : text;
+    state = state.copyWith(
+      busy: true,
+      messages: [
+        ...state.messages,
+        AssistantMessage(AssistantMessageKind.userText, {'text': message}),
+      ],
+    );
+    final ask = _ask;
+    if (ask == null) {
+      _aiUnavailable();
+      return;
+    }
+    try {
+      final answer = await ask(message, List.unmodifiable(_aiHistory));
+      if (!mounted) return;
+      _remember(message, answer.reply);
+      final messages = [
+        ...state.messages,
+        AssistantMessage(AssistantMessageKind.aiText, {'text': answer.reply}),
+      ];
+      final proposal = answer.proposal;
+      if (proposal == null) {
+        state = state.copyWith(busy: false, messages: messages);
+        return;
+      }
+      _applyProposal(proposal, messages);
+    } catch (e, st) {
+      AppLogger.error('Falló la consulta al asistente con IA', e, st);
+      if (!mounted) return;
+      _aiUnavailable();
+    }
+  }
+
+  void _remember(String message, String reply) {
+    _aiHistory
+      ..add(AiTurn('user', message))
+      ..add(AiTurn('assistant', reply));
+    while (_aiHistory.length > _maxAiHistory) {
+      _aiHistory.removeAt(0);
+    }
+  }
+
+  void _aiUnavailable() {
+    state = state.copyWith(
+      busy: false,
+      messages: [
+        ...state.messages,
+        const AssistantMessage(AssistantMessageKind.aiUnavailable),
+      ],
+    );
+  }
+
+  /// Defensa en capas: aunque la propuesta venga del servidor, aquí se exige
+  /// que el origen sea una cuenta del usuario, que el destino sea un número
+  /// válido y que el monto respete el límite del asistente.
+  void _applyProposal(
+    TransferProposal proposal,
+    List<AssistantMessage> messages,
+  ) {
+    final ownsSource = _loadAccounts().any(
+      (a) => a.accountNumber == proposal.fromAccountNumber,
+    );
+    final valid =
+        ownsSource &&
+        _accountPattern.hasMatch(proposal.toAccountNumber) &&
+        proposal.amount > 0 &&
+        proposal.amount <= maxAmount;
+    if (!valid) {
+      _operationId = null;
+      state = state.copyWith(
+        busy: false,
+        messages: [
+          ...messages,
+          const AssistantMessage(AssistantMessageKind.escalate),
+        ],
+      );
+      return;
+    }
+    _operationId = null;
+    final alias = _loadFavorites()
+        .where((f) => f.accountNumber == proposal.toAccountNumber)
+        .firstOrNull
+        ?.alias;
+    final draft = TransferDraft(
+      destination: proposal.toAccountNumber,
+      destinationAlias: alias,
+      sourceNumber: proposal.fromAccountNumber,
+      amount: proposal.amount,
+    );
+    final destination = alias == null
+        ? draft.destination!
+        : '$alias (${draft.destination})';
+    state = state.copyWith(
+      busy: false,
+      step: AssistantStep.confirm,
+      draft: draft,
+      messages: [
+        ...messages,
+        AssistantMessage(AssistantMessageKind.summary, {
+          'amount': proposal.amount.toStringAsFixed(2),
+          'source': proposal.fromAccountNumber,
+          'destination': destination,
+        }),
       ],
     );
   }

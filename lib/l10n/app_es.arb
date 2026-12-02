@@ -108,12 +108,12 @@
   "transferNotifBody": "Enviaste Q {amount} a la cuenta {account}.",
   "transferNotifBodyFee": "Enviaste Q {amount} a la cuenta {account}. Comisión: Q {fee}.",
   "assistantTitle": "Asistente",
-  "assistantGreeting": "Hola, soy tu asistente. Elige una opción con los botones. No muevo dinero sin que tú lo confirmes.",
+  "assistantGreeting": "Hola, soy tu asistente. Escríbeme lo que necesitas o elige una opción con los botones. No muevo dinero sin que tú lo confirmes.",
   "assistantOptionBalance": "Consultar saldo",
   "assistantOptionTransfer": "Hacer una transferencia",
   "assistantOptionFavorites": "Mis cuentas favoritas",
   "assistantOptionHelp": "¿Qué puedes hacer?",
-  "assistantHelp": "Puedo mostrarte tus saldos y tus cuentas favoritas, y guiarte paso a paso en una transferencia. Siempre te pido confirmación antes de mover dinero. Para montos mayores a Q {limit}, usa el formulario de transferencias o visita tu agencia.",
+  "assistantHelp": "Puedo mostrarte tus saldos y tus cuentas favoritas, calcular comisiones y preparar una transferencia. Entiendo texto libre o puedes usar los botones. Siempre te pido confirmación antes de mover dinero. Para montos mayores a Q {limit}, usa el formulario de transferencias o visita tu agencia.",
   "assistantBalanceLine": "{type} {account}: Q {balance}",
   "assistantFavoriteLine": "{alias} · {account}",
   "assistantNoFavorites": "Aún no tienes cuentas favoritas. Puedes guardarlas con la estrella en el formulario de transferencias.",
@@ -152,5 +152,7 @@
   "themeLight": "Claro",
   "themeDark": "Oscuro",
   "themeSystem": "Usar la del sistema",
-  "themeHint": "Con la opción del sistema, la app se ve oscura o clara según la configuración de tu teléfono."
+  "themeHint": "Con la opción del sistema, la app se ve oscura o clara según la configuración de tu teléfono.",
+  "assistantAiHint": "Escribe tu consulta, por ejemplo: ¿cuánto tengo?",
+  "assistantAiUnavailable": "El asistente con IA no está disponible ahora. Puedes usar los botones. No se movió dinero."
 }

@@ -1,8 +1,9 @@
-/// Modelos del asistente guiado de transferencias (sin LLM).
+/// Modelos del asistente de transferencias.
 ///
-/// El asistente es un flujo cerrado de pasos: el usuario elige opciones con
-/// botones y solo escribe un número de cuenta o un monto, que se validan con
-/// reglas fijas. Nada de lo que escriba se interpreta como una instrucción.
+/// Tiene dos entradas: un flujo guiado de botones (con reglas fijas) y una
+/// caja de texto libre atendida por un modelo de lenguaje en el servidor. En
+/// ambos casos nada de lo que escriba el usuario se interpreta como una
+/// instrucción en la app, y el dinero solo se mueve al confirmar el resumen.
 library;
 
 enum AssistantStep {
@@ -33,6 +34,13 @@ enum AssistantMessageKind {
   transferDone,
   transferFailed,
   escalate,
+
+  /// Respuesta de texto del asistente con IA (`params['text']`). Es un dato:
+  /// siempre se muestra como texto plano.
+  aiText,
+
+  /// El asistente con IA no respondió; se invita a usar los botones.
+  aiUnavailable,
 
   /// Eco de una opción elegida por el usuario (`params['action']`).
   userAction,
@@ -131,3 +139,38 @@ class AssistantState {
     lastTransfer: lastTransfer ?? this.lastTransfer,
   );
 }
+
+/// Un turno de la conversación con el asistente con IA.
+class AiTurn {
+  const AiTurn(this.role, this.content);
+
+  /// `user` o `assistant`.
+  final String role;
+  final String content;
+
+  Map<String, String> toJson() => {'role': role, 'content': content};
+}
+
+/// Transferencia que el asistente con IA dejó preparada. No mueve dinero:
+/// la app la muestra como resumen y el usuario debe confirmarla.
+class TransferProposal {
+  const TransferProposal({
+    required this.fromAccountNumber,
+    required this.toAccountNumber,
+    required this.amount,
+  });
+
+  final String fromAccountNumber;
+  final String toAccountNumber;
+  final double amount;
+}
+
+class AssistantAnswer {
+  const AssistantAnswer({required this.reply, this.proposal});
+
+  final String reply;
+  final TransferProposal? proposal;
+}
+
+typedef AskAssistant =
+    Future<AssistantAnswer> Function(String message, List<AiTurn> history);

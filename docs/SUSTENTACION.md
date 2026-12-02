@@ -65,18 +65,23 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
   identificador de operación. El servidor lo guarda en la misma transacción: si llega otra vez con los mismos datos,
   devuelve el resultado original sin mover dinero; con datos distintos, lo rechaza. Un intento fallido no consume el
   identificador.
-- **¿Por qué el asistente no usa un LLM?** Porque los pasos se pueden dibujar de antemano: un workflow es más
-  predecible, barato y fácil de probar. Un LLM necesita llave de API y un backend propio; queda como hoja de ruta
-  con las mismas defensas (confirmación humana, tope de monto, reglas en el servidor, evals).
+- **¿El asistente usa IA?** Sí, en texto libre: un modelo de Gemini corre en la Cloud Function `assistant_chat` (el proveedor es intercambiable: también admite Claude), entiende
+  lenguaje natural y decide qué herramienta MCP usar (saldos, favoritas, comisión, preparar transferencia). Los botones
+  siguen como alternativa si la IA no está disponible. La clave de la API solo vive en el servidor.
+- **¿Qué es el MCP del proyecto?** Las herramientas del banco tienen nombre, descripción y esquema; se usan en el agente
+  y se publican como servidor MCP (`functions/mcp_server.py`) para clientes como Claude Code. Ninguna mueve dinero.
+- **¿Por qué la IA no ejecuta la transferencia?** Porque el modelo puede equivocarse o ser engañado. Solo *prepara*
+  una propuesta; la app la revalida, el usuario confirma con un botón y el servidor valida otra vez.
 - **¿Cómo evitan que el asistente haga algo no autorizado?** Defensa en capas: botones y validación de entrada,
   confirmación humana (L1), tope de monto (E1), derivación tras dos fallos (E2) y validación final en la Cloud
   Function. Lo escrito por el usuario es un dato, nunca una instrucción; hay pruebas para ese caso.
-- **¿Cómo lo probaron?** Casos fijos tipo evals, con el caso de texto malicioso repetido, en
-  `test/features/transfers/assistant_controller_test.dart` y `docs/ASISTENTE-EVALS.md`.
+- **¿Cómo lo probaron?** Casos fijos tipo evals, con el caso de texto malicioso, en
+  `test/features/transfers/assistant_controller_test.dart`, `assistant_ai_test.dart`,
+  `functions/tests/test_assistant_agent.py` (modelo simulado) y `docs/ASISTENTE-EVALS.md`.
 - **¿Qué notificaciones envía la app?** Al completar una transferencia: notificación local y registro en la pantalla
   de notificaciones, sin datos sensibles. Avisar al destinatario requiere FCM desde el servidor.
 - **¿Qué haría después?** Idempotencia por clave de operación, mensajes de error por código y traducidos,
-  asistente guiado para usuarios mayores (el bot con LLM queda como hoja de ruta: requiere backend y llave de API),
+  asistente guiado y con IA,
   y paquetes por feature.
 - **¿Qué hace la IA y qué haces tú?** El agente propone; yo defino el diseño, reviso el código, ejecuto las
   pruebas y apruebo cada cambio.

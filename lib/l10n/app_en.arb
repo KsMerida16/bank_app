@@ -107,12 +107,12 @@
   "transferNotifBody": "You sent Q {amount} to account {account}.",
   "transferNotifBodyFee": "You sent Q {amount} to account {account}. Fee: Q {fee}.",
   "assistantTitle": "Assistant",
-  "assistantGreeting": "Hi, I am your assistant. Pick an option with the buttons. I never move money unless you confirm it.",
+  "assistantGreeting": "Hi, I am your assistant. Tell me what you need or pick an option with the buttons. I never move money unless you confirm it.",
   "assistantOptionBalance": "Check balance",
   "assistantOptionTransfer": "Make a transfer",
   "assistantOptionFavorites": "My favorite accounts",
   "assistantOptionHelp": "What can you do?",
-  "assistantHelp": "I can show your balances and favorite accounts, and guide you step by step through a transfer. I always ask for confirmation before moving money. For amounts above Q {limit}, use the transfer form or visit your branch.",
+  "assistantHelp": "I can show your balances and favorite accounts, quote fees and prepare a transfer. I understand free text, or you can use the buttons. I always ask for confirmation before moving money. For amounts above Q {limit}, use the transfer form or visit your branch.",
   "assistantBalanceLine": "{type} {account}: Q {balance}",
   "assistantFavoriteLine": "{alias} · {account}",
   "assistantNoFavorites": "You have no favorite accounts yet. You can save them with the star on the transfer form.",
@@ -151,5 +151,7 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "Use system setting",
-  "themeHint": "With the system option, the app looks dark or light depending on your phone settings."
+  "themeHint": "With the system option, the app looks dark or light depending on your phone settings.",
+  "assistantAiHint": "Type your question, for example: how much do I have?",
+  "assistantAiUnavailable": "The AI assistant is not available right now. You can use the buttons. No money was moved."
 }

@@ -280,7 +280,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidAccount => 'Enter the destination account number';
 
   @override
-  String get feeInfo => 'Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.';
+  String get feeInfo =>
+      'Fee: 1% on transfers to other people from Q 500.00 (maximum Q 50.00). No fee below Q 500.00 or between your own accounts.';
 
   @override
   String transferDoneWithFee(Object fee) {
@@ -325,7 +326,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantTitle => 'Assistant';
 
   @override
-  String get assistantGreeting => 'Hi, I am your assistant. Pick an option with the buttons. I never move money unless you confirm it.';
+  String get assistantGreeting =>
+      'Hi, I am your assistant. Tell me what you need or pick an option with the buttons. I never move money unless you confirm it.';
 
   @override
   String get assistantOptionBalance => 'Check balance';
@@ -341,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assistantHelp(Object limit) {
-    return 'I can show your balances and favorite accounts, and guide you step by step through a transfer. I always ask for confirmation before moving money. For amounts above Q $limit, use the transfer form or visit your branch.';
+    return 'I can show your balances and favorite accounts, quote fees and prepare a transfer. I understand free text, or you can use the buttons. I always ask for confirmation before moving money. For amounts above Q $limit, use the transfer form or visit your branch.';
   }
 
   @override
@@ -355,19 +357,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assistantNoFavorites => 'You have no favorite accounts yet. You can save them with the star on the transfer form.';
+  String get assistantNoFavorites =>
+      'You have no favorite accounts yet. You can save them with the star on the transfer form.';
 
   @override
-  String get assistantAskDestination => 'Who do you want to transfer to? Pick a favorite or another account.';
+  String get assistantAskDestination =>
+      'Who do you want to transfer to? Pick a favorite or another account.';
 
   @override
   String get assistantOtherAccount => 'Another account';
 
   @override
-  String get assistantAskDestinationNumber => 'Type the destination account number (digits only).';
+  String get assistantAskDestinationNumber =>
+      'Type the destination account number (digits only).';
 
   @override
-  String get assistantInvalidNumber => 'That number is not valid. Use 6 to 20 digits, with no letters or spaces.';
+  String get assistantInvalidNumber =>
+      'That number is not valid. Use 6 to 20 digits, with no letters or spaces.';
 
   @override
   String get assistantAskSource => 'Which account do you want to send from?';
@@ -378,7 +384,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assistantInvalidAmount => 'Type a valid amount: greater than 0 and with up to 2 decimals.';
+  String get assistantInvalidAmount =>
+      'Type a valid amount: greater than 0 and with up to 2 decimals.';
 
   @override
   String assistantAmountTooHigh(Object limit) {
@@ -394,7 +401,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantConfirm => 'Confirm';
 
   @override
-  String get assistantCancelled => 'Done, I cancelled the operation. No money was moved.';
+  String get assistantCancelled =>
+      'Done, I cancelled the operation. No money was moved.';
 
   @override
   String assistantTransferDone(Object balance) {
@@ -412,7 +420,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assistantEscalate => 'This needs help from a person. Use the transfer form or contact your branch. No money was moved.';
+  String get assistantEscalate =>
+      'This needs help from a person. Use the transfer form or contact your branch. No money was moved.';
 
   @override
   String get assistantInputHint => 'Type here';
@@ -421,7 +430,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantSend => 'Send';
 
   @override
-  String get errInsufficientFunds => 'Insufficient funds: the amount plus the fee exceeds your balance.';
+  String get errInsufficientFunds =>
+      'Insufficient funds: the amount plus the fee exceeds your balance.';
 
   @override
   String get errSourceNotFound => 'The source account does not exist.';
@@ -433,10 +443,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errNotOwner => 'The source account does not belong to you.';
 
   @override
-  String get errSameAccount => 'The source and destination accounts are the same.';
+  String get errSameAccount =>
+      'The source and destination accounts are the same.';
 
   @override
-  String get errCurrencyMismatch => 'Both accounts must have the same currency.';
+  String get errCurrencyMismatch =>
+      'Both accounts must have the same currency.';
 
   @override
   String get errAmountInvalid => 'The amount is not valid.';
@@ -454,10 +466,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errNoteInvalid => 'The note is not valid.';
 
   @override
-  String get errOperationInvalid => 'The operation could not be identified. Please try again.';
+  String get errOperationInvalid =>
+      'The operation could not be identified. Please try again.';
 
   @override
-  String get errOperationConflict => 'This operation was already used with different data. Start a new transfer.';
+  String get errOperationConflict =>
+      'This operation was already used with different data. Start a new transfer.';
 
   @override
   String get theme => 'Theme';
@@ -472,5 +486,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'Use system setting';
 
   @override
-  String get themeHint => 'With the system option, the app looks dark or light depending on your phone settings.';
+  String get themeHint =>
+      'With the system option, the app looks dark or light depending on your phone settings.';
+
+  @override
+  String get assistantAiHint =>
+      'Type your question, for example: how much do I have?';
+
+  @override
+  String get assistantAiUnavailable =>
+      'The AI assistant is not available right now. You can use the buttons. No money was moved.';
 }

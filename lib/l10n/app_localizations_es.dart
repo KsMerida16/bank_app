@@ -256,7 +256,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get canada => 'Canadá';
 
   @override
-  String get receiveHint => 'Comparte estos datos para recibir una transferencia.';
+  String get receiveHint =>
+      'Comparte estos datos para recibir una transferencia.';
 
   @override
   String get copy => 'Copiar';
@@ -280,7 +281,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invalidAccount => 'Ingresa el número de cuenta de destino';
 
   @override
-  String get feeInfo => 'Comisión: 1 % en transferencias a terceros desde Q 500.00 (máximo Q 50.00). Por debajo de Q 500.00 y entre tus cuentas no se cobra.';
+  String get feeInfo =>
+      'Comisión: 1 % en transferencias a terceros desde Q 500.00 (máximo Q 50.00). Por debajo de Q 500.00 y entre tus cuentas no se cobra.';
 
   @override
   String transferDoneWithFee(Object fee) {
@@ -325,7 +327,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantTitle => 'Asistente';
 
   @override
-  String get assistantGreeting => 'Hola, soy tu asistente. Elige una opción con los botones. No muevo dinero sin que tú lo confirmes.';
+  String get assistantGreeting =>
+      'Hola, soy tu asistente. Escríbeme lo que necesitas o elige una opción con los botones. No muevo dinero sin que tú lo confirmes.';
 
   @override
   String get assistantOptionBalance => 'Consultar saldo';
@@ -341,7 +344,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String assistantHelp(Object limit) {
-    return 'Puedo mostrarte tus saldos y tus cuentas favoritas, y guiarte paso a paso en una transferencia. Siempre te pido confirmación antes de mover dinero. Para montos mayores a Q $limit, usa el formulario de transferencias o visita tu agencia.';
+    return 'Puedo mostrarte tus saldos y tus cuentas favoritas, calcular comisiones y preparar una transferencia. Entiendo texto libre o puedes usar los botones. Siempre te pido confirmación antes de mover dinero. Para montos mayores a Q $limit, usa el formulario de transferencias o visita tu agencia.';
   }
 
   @override
@@ -355,19 +358,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get assistantNoFavorites => 'Aún no tienes cuentas favoritas. Puedes guardarlas con la estrella en el formulario de transferencias.';
+  String get assistantNoFavorites =>
+      'Aún no tienes cuentas favoritas. Puedes guardarlas con la estrella en el formulario de transferencias.';
 
   @override
-  String get assistantAskDestination => '¿A quién quieres transferir? Elige una favorita u otra cuenta.';
+  String get assistantAskDestination =>
+      '¿A quién quieres transferir? Elige una favorita u otra cuenta.';
 
   @override
   String get assistantOtherAccount => 'Otra cuenta';
 
   @override
-  String get assistantAskDestinationNumber => 'Escribe el número de cuenta de destino (solo dígitos).';
+  String get assistantAskDestinationNumber =>
+      'Escribe el número de cuenta de destino (solo dígitos).';
 
   @override
-  String get assistantInvalidNumber => 'Ese número no es válido. Usa entre 6 y 20 dígitos, sin letras ni espacios.';
+  String get assistantInvalidNumber =>
+      'Ese número no es válido. Usa entre 6 y 20 dígitos, sin letras ni espacios.';
 
   @override
   String get assistantAskSource => '¿Desde qué cuenta quieres enviar?';
@@ -378,7 +385,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get assistantInvalidAmount => 'Escribe un monto válido: mayor que 0 y con hasta 2 decimales.';
+  String get assistantInvalidAmount =>
+      'Escribe un monto válido: mayor que 0 y con hasta 2 decimales.';
 
   @override
   String assistantAmountTooHigh(Object limit) {
@@ -394,7 +402,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantConfirm => 'Confirmar';
 
   @override
-  String get assistantCancelled => 'Listo, cancelé la operación. No se movió dinero.';
+  String get assistantCancelled =>
+      'Listo, cancelé la operación. No se movió dinero.';
 
   @override
   String assistantTransferDone(Object balance) {
@@ -412,7 +421,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get assistantEscalate => 'Esto necesita ayuda de una persona. Usa el formulario de transferencias o comunícate con tu agencia. No se movió dinero.';
+  String get assistantEscalate =>
+      'Esto necesita ayuda de una persona. Usa el formulario de transferencias o comunícate con tu agencia. No se movió dinero.';
 
   @override
   String get assistantInputHint => 'Escribe aquí';
@@ -421,7 +431,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assistantSend => 'Enviar';
 
   @override
-  String get errInsufficientFunds => 'Saldo insuficiente: el monto más la comisión supera tu saldo.';
+  String get errInsufficientFunds =>
+      'Saldo insuficiente: el monto más la comisión supera tu saldo.';
 
   @override
   String get errSourceNotFound => 'La cuenta de origen no existe.';
@@ -433,7 +444,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errNotOwner => 'La cuenta de origen no te pertenece.';
 
   @override
-  String get errSameAccount => 'La cuenta de origen y la de destino son la misma.';
+  String get errSameAccount =>
+      'La cuenta de origen y la de destino son la misma.';
 
   @override
   String get errCurrencyMismatch => 'Las cuentas deben tener la misma moneda.';
@@ -448,16 +460,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errAmountDecimals => 'El monto admite como máximo 2 decimales.';
 
   @override
-  String get errAmountMax => 'El monto máximo por transferencia es Q 50,000.00.';
+  String get errAmountMax =>
+      'El monto máximo por transferencia es Q 50,000.00.';
 
   @override
   String get errNoteInvalid => 'La nota no es válida.';
 
   @override
-  String get errOperationInvalid => 'No se pudo identificar la operación. Inténtalo de nuevo.';
+  String get errOperationInvalid =>
+      'No se pudo identificar la operación. Inténtalo de nuevo.';
 
   @override
-  String get errOperationConflict => 'Esta operación ya se usó con otros datos. Inicia una transferencia nueva.';
+  String get errOperationConflict =>
+      'Esta operación ya se usó con otros datos. Inicia una transferencia nueva.';
 
   @override
   String get theme => 'Tema';
@@ -472,5 +487,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeSystem => 'Usar la del sistema';
 
   @override
-  String get themeHint => 'Con la opción del sistema, la app se ve oscura o clara según la configuración de tu teléfono.';
+  String get themeHint =>
+      'Con la opción del sistema, la app se ve oscura o clara según la configuración de tu teléfono.';
+
+  @override
+  String get assistantAiHint =>
+      'Escribe tu consulta, por ejemplo: ¿cuánto tengo?';
+
+  @override
+  String get assistantAiUnavailable =>
+      'El asistente con IA no está disponible ahora. Puedes usar los botones. No se movió dinero.';
 }

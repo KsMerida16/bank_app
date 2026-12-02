@@ -88,10 +88,20 @@ Pruebas del backend: `cd functions && pytest -q`.
 - **Notificaciones por acciones**: al completarse una transferencia se muestra una notificación local y queda en la
   pantalla de notificaciones (solo monto, últimos 4 dígitos y comisión). Spec: `specs/009-notificaciones-acciones/`.
   Avisar al destinatario requiere FCM desde el servidor (plan Blaze): hoja de ruta.
-- **Asistente guiado** (acceso rápido "Asistente" en el dashboard): conversación por botones para consultar saldo,
-  ver favoritas y transferir paso a paso. No usa un modelo de lenguaje: es un workflow con confirmación obligatoria,
-  tope de Q 5,000, texto del usuario tratado solo como dato y derivación tras 2 fallos. Spec: `specs/010-asistente-guiado/`;
-  evaluación: `docs/ASISTENTE-EVALS.md`.
+- **Asistente con IA y MCP** (acceso rápido "Asistente" en el dashboard): botones para consultar saldo, ver favoritas y
+  transferir paso a paso, y una caja de texto libre atendida por un modelo de IA (Gemini; también admite Claude) en la Cloud Function `assistant_chat`. El modelo
+  decide qué herramienta usar (`get_balances`, `list_favorites`, `quote_fee`, `prepare_transfer`); solo *prepara* la
+  transferencia y el usuario la confirma. Tope de Q 5,000, texto tratado como dato, cuotas por usuario y derivación
+  tras 2 fallos. Las herramientas también se exponen como servidor MCP (`functions/mcp_server.py`). Specs:
+  `specs/010-asistente-guiado/` y `specs/013-asistente-ia-mcp/`; evaluación: `docs/ASISTENTE-EVALS.md`.
+
+### Activar la IA del asistente (local, con emuladores)
+1. Crea una clave gratuita en Google AI Studio (aistudio.google.com, "Get API key").
+2. Crea `functions/.env.local` (ya está ignorado por git) con una sola línea, sin comillas ni espacios:
+   `GEMINI_API_KEY=<tu clave>`. Si el modelo por defecto no está disponible para tu clave, agrega
+   `GEMINI_MODEL=<nombre del modelo que muestra AI Studio>`. Si responde lento, agrega `GEMINI_THINKING_LEVEL=LOW` (limita el razonamiento de los modelos Gemini 3). `GEMINI_MODEL` acepta varios nombres separados por coma: si el primero está saturado (HTTP 503/429) se usa el siguiente. (Alternativa: `ANTHROPIC_API_KEY` para usar Claude.)
+3. Reinicia los emuladores. Sin clave, el asistente muestra que la IA no está disponible y los botones siguen funcionando.
+4. Nunca pongas la clave en el código, en la app ni en un commit. En producción se usaría Secret Manager.
 
 ## Flujo de ramas y versionado
 - `master` protegida; trabajo en `feature/*`, `fix/*`, `chore/*` y Pull Request con CI verde.

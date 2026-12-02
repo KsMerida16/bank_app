@@ -1,8 +1,10 @@
 import 'package:bank_app/core/di/core_providers.dart';
+import 'package:bank_app/features/transfers/data/data_sources/assistant_functions_data_source.dart';
 import 'package:bank_app/features/transfers/data/data_sources/firebase_favorites_data_source.dart';
 import 'package:bank_app/features/transfers/data/data_sources/transfers_functions_data_source.dart';
 import 'package:bank_app/features/transfers/data/repositories/favorites_repository_impl.dart';
 import 'package:bank_app/features/transfers/data/repositories/transfers_repository_impl.dart';
+import 'package:bank_app/features/transfers/domain/assistant/assistant_models.dart';
 import 'package:bank_app/features/transfers/domain/repositories/favorites_repository.dart';
 import 'package:bank_app/features/transfers/domain/repositories/transfers_repository.dart';
 import 'package:bank_app/features/transfers/domain/use_cases/get_favorites_use_case.dart';
@@ -47,3 +49,11 @@ final removeFavoriteUseCaseProvider = Provider<RemoveFavoriteUseCase>(
   (ref) =>
       RemoveFavoriteUseCase(repository: ref.watch(favoritesRepositoryProvider)),
 );
+
+// ── Asistente con IA ────────────────────────────────────────────────────────
+final assistantAiProvider = Provider<AskAssistant>((ref) {
+  final dataSource = AssistantFunctionsDataSource(
+    functions: ref.watch(firebaseFunctionsProvider),
+  );
+  return dataSource.chat;
+});

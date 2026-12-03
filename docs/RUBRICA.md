@@ -22,3 +22,12 @@ Estado: ✅ evidencia en el repo · 🟡 parcial · 🔴 pendiente
 2. `/validar-cambios` en Claude Code (analyze + test + pytest).
 3. `graphify-out/graph.html` y `graphify query "como fluye una transferencia"`.
 4. Evidencias en `docs/evidencias/`.
+
+## Mapa de entregables por módulo (5–8)
+| Módulo | Entregable | Evidencia |
+|---|---|---|
+| 5 · HU 5.1 | Servicio de validación en Python y su documentación | `functions/` (reglas en `transfer_rules.py`), `docs/API-PYTHON.md`, 92 pruebas pytest |
+| 6 · HU 6.1 | API Node.js + TypeScript con endpoints documentados | `api/`, `api/openapi.yaml`, `api/README.md`, `specs/014-api-node-ts/` |
+| 6 · HU 6.2 | Middleware de autenticación JWT | `api/src/auth.ts` y `api/test/auth.test.ts` |
+| 7 · HU 7.1 | Tests unitarios y de widgets; documento de prompts | `test/`, `api/test/`, `docs/PROMPTS.md` |
+| 8 | Proyecto end-to-end, arquitectura, diagramas, CI y demo | `README.md`, `docs/ARCHITECTURE.md`, `docs/FLUJOS.md`, `.github/workflows/ci.yml`, `docs/SUSTENTACION.md` (el video se graba al final) |

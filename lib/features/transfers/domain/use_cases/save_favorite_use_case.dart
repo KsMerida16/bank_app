@@ -10,7 +10,6 @@ class SaveFavoriteUseCase {
 
   final FavoritesRepository repository;
 
-  /// Valida y guarda la favorita. Devuelve la favorita ya normalizada.
   Future<FavoriteAccount> call(
     String userId, {
     required String alias,

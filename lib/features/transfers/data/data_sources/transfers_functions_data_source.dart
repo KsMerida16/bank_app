@@ -1,11 +1,12 @@
+import 'package:bank_app/features/transfers/data/data_sources/transfers_data_source.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
-/// Llama a la Cloud Function `transfer_funds` (backend en Python).
-class TransfersFunctionsDataSource {
+class TransfersFunctionsDataSource implements TransfersDataSource {
   const TransfersFunctionsDataSource({required this.functions});
 
   final FirebaseFunctions functions;
 
+  @override
   Future<Map<String, dynamic>> transferFunds({
     required String fromAccountNumber,
     required String toAccountNumber,

@@ -10,7 +10,6 @@ class FirestoreUsersDataSource {
 
   final FirebaseFirestore _firestore;
 
-  /// Lee el perfil del usuario: el documento de `users` tiene como id el UID.
   Future<UserModel> getUser(String uid) async {
     try {
       final snapshot = await _firestore

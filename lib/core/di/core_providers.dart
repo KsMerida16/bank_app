@@ -19,7 +19,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
-// ── Infraestructura (en tests se sobreescribe con fakes/mocks) ──────────────
 final firebaseAuthProvider = Provider<FirebaseAuth>(
   (ref) => FirebaseAuth.instance,
 );
@@ -32,7 +31,6 @@ final firebaseFunctionsProvider = Provider<FirebaseFunctions>(
   (ref) => FirebaseFunctions.instance,
 );
 
-// ── Users ───────────────────────────────────────────────────────────────────
 final firestoreUsersDataSourceProvider = Provider<FirestoreUsersDataSource>(
   (ref) => FirestoreUsersDataSource(firestore: ref.watch(firestoreProvider)),
 );
@@ -47,7 +45,6 @@ final getUserUseCaseProvider = Provider<GetUserUseCase>(
   (ref) => GetUserUseCase(usersRepository: ref.watch(usersRepositoryProvider)),
 );
 
-// ── Accounts ────────────────────────────────────────────────────────────────
 final accountsRepositoryProvider = Provider<AccountsRepository>(
   (ref) => AccountsRepositoryImpl(
     firebaseAccountsDataSource: FirebaseAccountsDataSource(
@@ -62,7 +59,6 @@ final getAccountsUseCaseProvider = Provider<GetAccountsUseCase>(
   ),
 );
 
-// ── Cards ───────────────────────────────────────────────────────────────────
 final cardsRepositoryProvider = Provider<CardsRepository>(
   (ref) => CardsRepositoryImpl(
     firebaseCardsDataSource: FirebaseCardsDataSource(
@@ -75,7 +71,6 @@ final getCardsUseCaseProvider = Provider<GetCardsUseCase>(
   (ref) => GetCardsUseCase(cardsRepository: ref.watch(cardsRepositoryProvider)),
 );
 
-// ── Catalogs ────────────────────────────────────────────────────────────────
 final catalogRepositoryProvider = Provider<CatalogRepository>(
   (ref) => CatalogsRepositoryImpl(
     firebaseCatalogsDataSource: FirebaseCatalogsDataSource(

@@ -1,10 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Logger central de la aplicación.
-///
-/// Reglas:
-/// - Solo emite en modo debug (`kDebugMode`); en release no imprime nada.
-/// - NUNCA debe recibir credenciales, tokens, números de tarjeta ni CVV.
 abstract final class AppLogger {
   static void debug(String message) => _log('DEBUG', message);
 

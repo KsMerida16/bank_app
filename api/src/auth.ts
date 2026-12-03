@@ -7,11 +7,6 @@ declare module "express-serve-static-core" {
   }
 }
 
-/**
- * Middleware de autenticación (HU 6.2): exige `Authorization: Bearer <JWT>`,
- * donde el JWT es el ID token de Firebase Auth. Sin token o con token
- * inválido o vencido responde 401 y no ejecuta el endpoint.
- */
 export function requireAuth(verifier: TokenVerifier) {
   return async (req: Request, _res: Response, next: NextFunction) => {
     const header = req.header("authorization") ?? "";
@@ -24,7 +19,6 @@ export function requireAuth(verifier: TokenVerifier) {
       req.user = { uid, token: match[1] };
       next();
     } catch {
-      // No se detalla la causa: evita filtrar información del token.
       next(new ApiError(401, "Token inválido o vencido.", "invalid_token"));
     }
   };

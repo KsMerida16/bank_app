@@ -1,18 +1,3 @@
-"""Agente con modelo de lenguaje: entiende texto libre y elige herramientas.
-
-Proveedor intercambiable: Gemini (`GEMINI_API_KEY`) o Claude
-(`ANTHROPIC_API_KEY`). El bucle del agente es el mismo; cada proveedor tiene un
-adaptador que traduce mensajes y herramientas a su formato.
-
-Defensa en capas:
-- El modelo solo ve las herramientas de `bank_tools` y ninguna mueve dinero.
-- Lo que escribe el usuario y lo que devuelven las herramientas son datos, no
-  instrucciones (se indica en el prompt y además no hay herramienta peligrosa).
-- Máximo de pasos, de longitud de mensaje y de historial.
-- La transferencia la confirma el usuario y la ejecuta `transfer_funds`, que
-  valida todo otra vez en el servidor.
-"""
-
 from __future__ import annotations
 
 import json
@@ -26,9 +11,7 @@ from typing import Any, Callable
 from bank_tools import BankTools
 
 MAX_STEPS = 5
-REQUEST_TIMEOUT = 20  # segundos por intento a un modelo
-# Presupuesto total por consulta: la función vence a los 60 s (emulador y
-# producción por defecto); hay que fallar limpio antes de que la maten.
+REQUEST_TIMEOUT = 20
 TOTAL_BUDGET = 48
 MAX_MESSAGE_LENGTH = 300
 MAX_HISTORY = 10
@@ -66,7 +49,7 @@ LLM = Callable[[str, list[dict[str, Any]], list[dict[str, Any]]], dict[str, Any]
 
 
 class AgentUnavailable(Exception):
-    """El modelo no respondió (sin red, clave inválida, error del servicio)."""
+    pass
 
 
 @dataclass
@@ -77,7 +60,6 @@ class AgentResult:
 
 
 def sanitize_history(history: Any) -> list[dict[str, str]]:
-    """Deja solo turnos válidos (user/assistant con texto) y recientes."""
     if not isinstance(history, list):
         return []
     clean: list[dict[str, str]] = []
@@ -122,7 +104,7 @@ def run_agent(
             outcome = tools.call(name, block.get("input") or {})
             used.append(name)
             if name == "prepare_transfer":
-                proposal = outcome.proposal  # un error anula la propuesta previa
+                proposal = outcome.proposal
             results.append(
                 {
                     "type": "tool_result",
@@ -136,12 +118,6 @@ def run_agent(
 
 
 def _describe_error(err: Exception, api_key: str) -> str:
-    """Resumen corto y seguro de un fallo del proveedor, para el log del servidor.
-
-    Incluye el tipo de error, el código HTTP y el mensaje del proveedor (que
-    explica la causa: clave inválida, cuota, modelo inexistente...). Nunca la
-    solicitud ni la clave.
-    """
     if isinstance(err, urllib.error.HTTPError):
         detail = ""
         try:
@@ -157,7 +133,6 @@ def _describe_error(err: Exception, api_key: str) -> str:
 
 
 def _strip_private(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Quita campos internos (`_part`) que solo entiende el adaptador de Gemini."""
     clean = []
     for message in messages:
         content = message["content"]
@@ -171,7 +146,6 @@ def _strip_private(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def anthropic_llm(api_key: str, model: str | None = None) -> LLM:
-    """Cliente mínimo de la API de mensajes de Anthropic (sin dependencias)."""
 
     def call(system, messages, tools):
         messages = _strip_private(messages)
@@ -196,15 +170,13 @@ def anthropic_llm(api_key: str, model: str | None = None) -> LLM:
             with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
                 return json.loads(response.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, ValueError) as err:
-            # Sin la solicitud ni la clave: solo la causa del proveedor.
             raise AgentUnavailable(_describe_error(err, api_key)) from None
 
     return call
 
 
 def _gemini_contents(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Traduce el historial interno (formato de mensajes) al de Gemini."""
-    calls: dict[str, tuple[str, Any]] = {}  # tool_use_id -> (nombre, id original)
+    calls: dict[str, tuple[str, Any]] = {}
     contents: list[dict[str, Any]] = []
     for message in messages:
         role = "model" if message["role"] == "assistant" else "user"
@@ -231,8 +203,6 @@ def _gemini_contents(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if kind == "tool_use":
                 call = (block.get("_part") or {}).get("functionCall", {})
                 calls[block.get("id")] = (block.get("name"), call.get("id"))
-            # Se reenvía la parte original tal como llegó (incluye firmas de
-            # razonamiento, que Gemini exige conservar entre turnos).
             parts.append(
                 block.get("_part")
                 or (
@@ -253,20 +223,19 @@ def _gemini_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "description": tool["description"],
         }
         schema = tool.get("input_schema") or {}
-        if schema.get("properties"):  # Gemini rechaza objetos sin propiedades
+        if schema.get("properties"):
             declaration["parameters"] = schema
         declarations.append(declaration)
     return [{"functionDeclarations": declarations}]
 
 
 def _from_gemini(data: dict[str, Any]) -> dict[str, Any]:
-    """Traduce la respuesta de Gemini al formato interno (texto / tool_use)."""
     candidates = data.get("candidates") or []
     parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
     content: list[dict[str, Any]] = []
     for index, part in enumerate(parts):
         if part.get("thought") is True:
-            continue  # resumen de razonamiento: no es parte de la respuesta
+            continue
         call = part.get("functionCall")
         if call:
             content.append(
@@ -286,12 +255,6 @@ def _from_gemini(data: dict[str, Any]) -> dict[str, Any]:
 def gemini_llm(
     api_key: str, model: str | None = None, thinking_level: str | None = None
 ) -> LLM:
-    """Cliente mínimo de la API de Gemini (sin dependencias).
-
-    `model` admite varios nombres separados por coma: si el primero está
-    saturado (HTTP 429/5xx) se prueba el siguiente. `thinking_level` (MINIMAL,
-    LOW, MEDIUM, HIGH) acota el razonamiento de los modelos Gemini 3.
-    """
     models = [m.strip() for m in (model or DEFAULT_GEMINI_MODEL).split(",") if m.strip()]
     started: list[float] = []
 
@@ -305,7 +268,6 @@ def gemini_llm(
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": _gemini_contents(messages),
             "tools": _gemini_tools(tools),
-            # Margen amplio: en modelos con razonamiento el límite lo incluye.
             "generationConfig": {"maxOutputTokens": 2048},
         }
         if thinking_level:
@@ -333,7 +295,6 @@ def gemini_llm(
                     name, system, messages, tools, min(REQUEST_TIMEOUT, left)
                 )
             except (urllib.error.URLError, TimeoutError, ValueError) as err:
-                # Sin la solicitud ni la clave: solo la causa del proveedor.
                 last = f"{name}: {_describe_error(err, api_key)}"
                 retryable = (
                     isinstance(err, urllib.error.HTTPError)
@@ -347,7 +308,6 @@ def gemini_llm(
 
 
 def llm_from_env() -> LLM | None:
-    """Elige proveedor según la clave definida (Gemini tiene prioridad)."""
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if gemini_key:
         return gemini_llm(

@@ -1,10 +1,3 @@
-"""Pruebas del agente con IA y de sus herramientas (sin red ni clave real).
-
-El modelo se reemplaza por un doble que responde con un guion fijo, así se
-verifica lo que el código controla: qué herramientas existen, qué ve el modelo,
-los límites y que ninguna ruta mueve dinero.
-"""
-
 import json
 import urllib.request
 
@@ -84,7 +77,6 @@ def test_consulta_de_saldos_usa_la_herramienta_y_responde(tools):
     assert result.tools_used == ["get_balances"]
     assert result.proposal is None
     assert "12,500.50" in result.reply
-    # El resultado de la herramienta se devolvió al modelo como dato.
     tool_result = llm.calls[1]["messages"][-1]["content"][0]
     assert tool_result["type"] == "tool_result"
     assert "A1" in tool_result["content"]
@@ -250,7 +242,6 @@ def test_cliente_anthropic_arma_la_solicitud_y_oculta_errores(monkeypatch):
     assert "clave-de-prueba" not in str(err.value)
 
 
-# ── Adaptador de Gemini ──────────────────────────────────────────────────────
 
 class _Resp:
     def __init__(self, body):
@@ -292,7 +283,7 @@ def test_llm_from_env_prefiere_gemini(monkeypatch):
     agent.llm_from_env()("s", [{"role": "user", "content": "x"}], [])
     assert "generativelanguage.googleapis.com" in seen["url"]
     monkeypatch.delenv("GEMINI_API_KEY")
-    assert agent.llm_from_env() is not None  # cae a Anthropic
+    assert agent.llm_from_env() is not None
 
 
 def test_gemini_flujo_completo_con_herramienta(monkeypatch, tools):
@@ -321,16 +312,14 @@ def test_gemini_flujo_completo_con_herramienta(monkeypatch, tools):
     assert "modelo-g" in first["url"]
     assert first["body"]["systemInstruction"]["parts"][0]["text"] == agent.SYSTEM_PROMPT
     declarations = {d["name"]: d for d in first["body"]["tools"][0]["functionDeclarations"]}
-    assert "parameters" not in declarations["get_balances"]  # sin propiedades
+    assert "parameters" not in declarations["get_balances"]
     assert declarations["prepare_transfer"]["parameters"]["required"]
-    # Segundo turno: se conserva la llamada original (con su firma) y su resultado.
     model_turn = second["body"]["contents"][1]
     assert model_turn["role"] == "model"
     assert model_turn["parts"][0]["thoughtSignature"] == "firma-1"
     answer = second["body"]["contents"][2]["parts"][0]["functionResponse"]
     assert answer["name"] == "get_balances" and answer["id"] == "c1"
     assert answer["response"]["accounts"][0]["ref"] == "A1"
-    # Nada de números completos hacia Gemini.
     assert "1000001111" not in json.dumps(second["body"])
 
 
@@ -468,7 +457,6 @@ def test_el_prompt_pide_texto_plano_y_no_mostrar_referencias_internas(tools):
 
 
 def test_gemini_respeta_presupuesto_total(monkeypatch):
-    """Si los modelos tardan, se corta antes del límite de la función (60 s)."""
     now = [1000.0]
     monkeypatch.setattr(agent.time, "monotonic", lambda: now[0])
     timeouts = []

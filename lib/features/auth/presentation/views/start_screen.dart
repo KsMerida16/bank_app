@@ -16,7 +16,6 @@ class _StartScreenState extends ConsumerState<StartScreen> {
   @override
   void initState() {
     super.initState();
-    // Restaura la sesión si Firebase ya tiene un usuario autenticado.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(signInRiverpodProvider.notifier).checkIfLogged();
     });

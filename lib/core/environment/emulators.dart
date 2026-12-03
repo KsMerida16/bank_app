@@ -3,7 +3,6 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// Se activa solo con: --dart-define=USE_EMULATOR=true (y solo en debug).
 const bool useEmulator = bool.fromEnvironment('USE_EMULATOR');
 const String _emulatorHost = String.fromEnvironment(
   'EMULATOR_HOST',

@@ -1,4 +1,3 @@
-// lib/theme/theme_controller.dart
 import 'package:flutter/material.dart';
 
 class ThemeController extends ChangeNotifier {

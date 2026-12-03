@@ -20,7 +20,6 @@ class CardsCarousel extends StatefulWidget {
   final List<Account> accounts;
   final List<BankCard> cards;
 
-  /// Se llama con el número de la tarjeta o cuenta que queda visible.
   final ValueChanged<String>? onProductChanged;
 
   @override

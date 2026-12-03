@@ -38,7 +38,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
   final GetMovsByPageUseCase _getMovementsUseCase;
   String? _lastUserId;
 
-  /// Cuenta o tarjeta mostrada en el carrusel (filtra los movimientos).
   String? _selectedProductId;
   int _selectionVersion = 0;
 
@@ -49,7 +48,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       final user = await _getUserUseCase.execute(userId);
       final accounts = await _getAccountsUseCase.execute(userId);
       final cards = await _getCardsUseCase.execute(userId);
-      // El carrusel muestra primero las tarjetas y luego las cuentas.
       _selectedProductId = cards.isNotEmpty
           ? cards.first.cardNumber
           : accounts.isNotEmpty
@@ -100,7 +98,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         productId: _selectedProductId,
       );
 
-      // Si mientras tanto se cambió de cuenta o tarjeta, esta página es vieja.
       if (version != _selectionVersion) return;
 
       final existingTimestamps = current.movements
@@ -127,16 +124,12 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         lastMovementTimestamp: lastTimestamp,
       );
     } catch (e, st) {
-      // Un error al paginar no debe tumbar el dashboard ya cargado:
-      // se conserva lo mostrado y se permite reintentar con "cargar más".
       AppLogger.error('Fallo la paginación de movimientos', e, st);
       if (version != _selectionVersion) return;
       state = current.copyWith(isLoadingMoreMovements: false);
     }
   }
 
-  /// Cambia el producto del carrusel (tarjeta o cuenta) y carga solo sus
-  /// movimientos.
   Future<void> selectProduct(String productId) async {
     final userId = _lastUserId;
     if (userId == null || userId.isEmpty) return;
@@ -167,7 +160,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         '',
         productId: productId,
       );
-      // Si el usuario ya cambió de producto, esta respuesta quedó vieja.
       if (version != _selectionVersion) return;
       state = state.maybeMap(
         loaded: (s) => s.copyWith(

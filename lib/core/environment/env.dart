@@ -12,7 +12,6 @@ class Env {
     _instance ??= Env._();
     return _instance!;
   }
-  // Variables
 
   static String get apiBaseUrl => _values['apiUrl'] ?? '';
   static String get apiKey => _values['apiKey'] ?? '';
@@ -25,8 +24,6 @@ class Env {
     }
     return _values['appName'] ?? '';
   }
-
-  //final String apiBaseUrl;
 
   static Map<String, dynamic> _values = {};
 
@@ -49,7 +46,6 @@ class Env {
   }
 
   static Future<Map<String, dynamic>> load(String fileName) async {
-    // Cargar el archivo JSON correspondiente al entorno
     return rootBundle.loadString(fileName).then((jsonString) {
       return json.decode(jsonString);
     });

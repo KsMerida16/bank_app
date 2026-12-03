@@ -4,7 +4,6 @@ import 'package:bank_app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Hoja inferior con los datos de la cuenta para recibir una transferencia.
 Future<void> showReceiveSheet(
   BuildContext context, {
   required AppColors c,

@@ -12,6 +12,5 @@ class TransferRequest {
   final double amount;
   final String note;
 
-  /// Identificador de idempotencia: el mismo valor no repite la transferencia.
   final String? operationId;
 }

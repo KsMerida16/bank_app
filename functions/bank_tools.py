@@ -1,16 +1,3 @@
-"""Herramientas del asistente (estilo MCP): nombre, descripción y esquema JSON.
-
-El modelo de lenguaje solo puede usar estas herramientas. Ninguna mueve dinero:
-`prepare_transfer` valida y devuelve una *propuesta* que el usuario debe
-confirmar con un botón en la app; la transferencia real la hace después
-`transfer_funds`, con todas sus reglas y la idempotencia.
-
-Privacidad: el modelo nunca recibe números de cuenta completos. Las cuentas
-propias se nombran con referencias (`A1`, `A2`...) y las ajenas se muestran
-enmascaradas (`***1112`). Los números completos viajan solo en la propuesta,
-directo del servidor a la app.
-"""
-
 from __future__ import annotations
 
 import re
@@ -20,14 +7,11 @@ from typing import Any, Protocol
 
 import transfer_rules as rules
 
-# Límite propio del asistente (mismo que el asistente guiado): montos mayores
-# se derivan a una persona o al formulario.
 ASSISTANT_MAX_AMOUNT = Decimal("5000.00")
 _ACCOUNT_NUMBER = re.compile(r"^[0-9]{6,20}$")
 
 
 class BankData(Protocol):
-    """Acceso a datos que necesitan las herramientas (Firestore o un doble)."""
 
     def accounts_of(self, uid: str) -> list[dict[str, Any]]: ...
 
@@ -38,7 +22,6 @@ class BankData(Protocol):
 
 @dataclass
 class ToolOutcome:
-    """`result` es lo único que ve el modelo; `proposal` va solo a la app."""
 
     result: dict[str, Any]
     proposal: dict[str, Any] | None = None
@@ -129,7 +112,6 @@ class BankTools:
         except rules.TransferError as err:
             return ToolOutcome({"error": err.reason or err.code, "message": err.message})
 
-    # ── lectura ──────────────────────────────────────────────────────────────
 
     def _get_balances(self, _: dict[str, Any]) -> ToolOutcome:
         return ToolOutcome(
@@ -160,7 +142,6 @@ class BankTools:
             }
         )
 
-    # ── transferencias (solo cálculo / propuesta) ────────────────────────────
 
     def _resolve(self, args: dict[str, Any]):
         source = self._refs.get(str(args.get("from_account", "")).strip().upper())

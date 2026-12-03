@@ -8,6 +8,5 @@ class TransferReceipt {
   final double newBalance;
   final String reference;
 
-  /// Comisión cobrada por el servidor (0 si no aplica).
   final double fee;
 }

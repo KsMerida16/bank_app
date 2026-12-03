@@ -1,5 +1,5 @@
 import 'package:bank_app/core/errors/error_mapper.dart';
-import 'package:bank_app/features/transfers/data/data_sources/transfers_functions_data_source.dart';
+import 'package:bank_app/features/transfers/data/data_sources/transfers_data_source.dart';
 import 'package:bank_app/features/transfers/domain/entities/transfer_receipt.dart';
 import 'package:bank_app/features/transfers/domain/entities/transfer_request.dart';
 import 'package:bank_app/features/transfers/domain/repositories/transfers_repository.dart';
@@ -7,7 +7,7 @@ import 'package:bank_app/features/transfers/domain/repositories/transfers_reposi
 class TransfersRepositoryImpl implements TransfersRepository {
   const TransfersRepositoryImpl({required this.dataSource});
 
-  final TransfersFunctionsDataSource dataSource;
+  final TransfersDataSource dataSource;
 
   @override
   Future<TransferReceipt> transfer(TransferRequest request) async {

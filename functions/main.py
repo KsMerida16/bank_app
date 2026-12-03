@@ -18,14 +18,6 @@ options.set_global_options(max_instances=10)
 
 @https_fn.on_call()
 def transfer_funds(req: https_fn.CallableRequest) -> dict[str, Any]:
-    """Transfiere dinero entre dos cuentas.
-
-    Entrada: {fromAccountNumber, toAccountNumber, amount, note?, operationId?}
-    Salida:  {ok, newBalance, reference, fee, duplicate?}
-
-    `operationId` (idempotencia): si se repite con los mismos datos, devuelve el
-    resultado original sin volver a mover dinero; con datos distintos, se rechaza.
-    """
     if req.auth is None:
         raise https_fn.HttpsError("unauthenticated", "Debes iniciar sesión.")
 
@@ -72,7 +64,6 @@ def _execute_transfer(
         )
     dest_ref = dest_docs[0].reference
 
-    # Idempotencia: una operación por usuario e identificador.
     fingerprint = rules.operation_fingerprint(source_number, dest_number, amount)
     op_ref = (
         db.collection("operations").document(f"{uid}_{operation_id}")
@@ -82,7 +73,6 @@ def _execute_transfer(
 
     @gcf.transactional
     def run(transaction: gcf.Transaction) -> dict[str, Any]:
-        # Todas las lecturas van antes de cualquier escritura.
         op_snap = op_ref.get(transaction=transaction) if op_ref else None
         if op_snap is not None and op_snap.exists:
             previous = op_snap.to_dict()
@@ -99,7 +89,6 @@ def _execute_transfer(
         source = source_snap.to_dict() if source_snap.exists else None
         dest = dest_snap.to_dict() if dest_snap.exists else None
 
-        # La comisión se calcula aquí, en el servidor: el cliente no la envía.
         fee = (
             rules.calculate_fee(source, dest, amount)
             if source is not None and dest is not None
@@ -115,7 +104,7 @@ def _execute_transfer(
             fee=fee,
         )
         new_source, new_dest = rules.apply_transfer(source, dest, amount, fee)
-        now = datetime.now(timezone.utc)  # misma hora para los 3 movimientos
+        now = datetime.now(timezone.utc)
         debit, credit = rules.build_movements(
             now=now,
             amount=amount,
@@ -159,16 +148,6 @@ ASSISTANT_DAILY_LIMIT = 40
 
 @https_fn.on_call()
 def assistant_chat(req: https_fn.CallableRequest) -> dict[str, Any]:
-    """Asistente con IA: entiende texto libre y elige herramientas del banco.
-
-    Entrada: {message, history?: [{role, content}]}
-    Salida:  {reply, proposal?: {fromAccountNumber, toAccountNumber, amount, fee}}
-
-    No mueve dinero: si el usuario pide transferir, devuelve una `proposal` que
-    la app muestra para que el usuario la confirme; la transferencia real la
-    hace `transfer_funds`. La clave del modelo vive solo aquí (variable de
-    entorno `ANTHROPIC_API_KEY`), nunca en la app ni en el repositorio.
-    """
     if req.auth is None:
         raise https_fn.HttpsError("unauthenticated", "Debes iniciar sesión.")
 
@@ -212,7 +191,6 @@ def assistant_chat(req: https_fn.CallableRequest) -> dict[str, Any]:
 
 
 def _consume_assistant_quota(db, uid: str) -> None:
-    """Tope diario por usuario para acotar el gasto de tokens."""
     today = datetime.now(timezone.utc).strftime("%Y%m%d")
     ref = db.collection("assistant_usage").document(f"{uid}_{today}")
 

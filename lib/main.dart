@@ -30,12 +30,6 @@ Future<void> runProject() async {
   await Env.initialize();
   await LocalStorage().init();
 
-  // Creamos UN SOLO ProviderContainer.
-  //
-  // Este mismo container será utilizado por:
-  // - MyApp
-  // - NotificationsService
-  // - NotificationsNotifier
   final container = ProviderContainer(
     overrides: [
       localNotifierProvider.overrideWithValue(
@@ -49,7 +43,6 @@ Future<void> runProject() async {
 
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 
-  // Inicializamos las notificaciones después de levantar la aplicación.
   unawaited(_notificationsService.init(container));
 }
 
@@ -68,7 +61,6 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
 
-      // Claro, oscuro o el del sistema (por defecto).
       themeMode: themeMode,
 
       theme: buildTheme(light, brightness: Brightness.light),

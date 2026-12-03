@@ -62,6 +62,17 @@ Invoke-RestMethod http://localhost:3000/accounts    # sin token -> 401
 
 No pongas contraseñas ni tokens en el código ni en el repositorio.
 
+## Usarla desde la app
+La app Flutter puede transferir a través de esta API. Se activa al ejecutar con la dirección de la API; sin ella, la app
+usa la Cloud Function directamente (comportamiento por defecto):
+
+```powershell
+flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true --dart-define=API_BASE_URL=http://10.0.2.2:3000
+```
+
+`10.0.2.2` es la dirección de tu PC vista desde el emulador de Android (en un celular físico, usa la IP de tu PC).
+La app envía el ID token del usuario en `Authorization: Bearer` y traduce los errores de la API a mensajes en es/en.
+
 ## Pruebas
 ```powershell
 npm run typecheck

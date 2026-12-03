@@ -79,7 +79,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: bg, //const Color(0xFF1A1F38),
+              color: bg,
               borderRadius: BorderRadius.circular(15),
             ),
             child: Column(
@@ -108,7 +108,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: bg, //const Color(0xFF1A1F38),
+              color: bg,
               borderRadius: BorderRadius.circular(15),
             ),
             child: Column(

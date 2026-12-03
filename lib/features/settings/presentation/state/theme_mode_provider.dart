@@ -2,11 +2,8 @@ import 'package:bank_app/core/utils/local_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Clave en SharedPreferences donde se guarda la preferencia de tema.
 const themeModePrefKey = 'theme_mode';
 
-/// Convierte el texto guardado a [ThemeMode]. Cualquier valor desconocido
-/// (o ausente) devuelve [ThemeMode.system].
 ThemeMode themeModeFromString(String? value) {
   switch (value) {
     case 'light':
@@ -20,7 +17,6 @@ ThemeMode themeModeFromString(String? value) {
 
 String themeModeToString(ThemeMode mode) => mode.name;
 
-/// Brillo efectivo: si el modo es "sistema" se usa el del dispositivo.
 Brightness resolveBrightness(ThemeMode mode, Brightness platform) {
   switch (mode) {
     case ThemeMode.light:
@@ -32,7 +28,6 @@ Brightness resolveBrightness(ThemeMode mode, Brightness platform) {
   }
 }
 
-/// Guarda y expone el tema elegido. Por defecto sigue al sistema.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
@@ -41,7 +36,6 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
         LocalStorage().prefs.getString(themeModePrefKey),
       );
     } catch (_) {
-      // Almacenamiento no inicializado (por ejemplo en pruebas).
       return ThemeMode.system;
     }
   }
@@ -53,9 +47,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
         themeModePrefKey,
         themeModeToString(mode),
       );
-    } catch (_) {
-      // Si no se puede persistir, el cambio sigue valiendo en esta sesión.
-    }
+    } catch (_) {}
   }
 }
 

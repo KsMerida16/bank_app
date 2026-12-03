@@ -23,8 +23,6 @@ class FirebaseMovementsDataSource {
     }
   }
 
-  /// Si [productId] viene (número de cuenta o de tarjeta), solo trae los
-  /// movimientos de ese producto; si no, todos los del usuario.
   Future<List<MovementModel>> getMovementsByPage(
     String userId,
     int limit,

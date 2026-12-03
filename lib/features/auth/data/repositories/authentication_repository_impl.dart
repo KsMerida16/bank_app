@@ -43,9 +43,6 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
       final user = await _firestoreUsersDataSource.getUser(authModel.id);
       return user.toEntity();
     } catch (e) {
-      // Decisión temporal: si el perfil no se puede leer (p. ej. reglas de
-      // Firestore), se permite el acceso con los datos de Firebase Auth.
-      // Ver specs/001-autenticacion (T4): debe pasar a un Failure visible.
       AppLogger.warning(
         'Perfil no disponible, se usa el de Firebase Auth '
         '(${mapToFailure(e).runtimeType})',

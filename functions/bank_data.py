@@ -1,5 +1,3 @@
-"""Acceso a Firestore para las herramientas del asistente (solo lectura)."""
-
 from __future__ import annotations
 
 from typing import Any

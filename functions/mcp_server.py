@@ -1,17 +1,3 @@
-"""Servidor MCP (stdio) con las mismas herramientas que usa el asistente.
-
-Sirve para conectar un cliente MCP (por ejemplo Claude Code o Claude Desktop)
-a las herramientas del banco, en solo lectura y contra el emulador/dev.
-
-Uso (con los emuladores levantados y el usuario de demostración):
-    set FIRESTORE_EMULATOR_HOST=127.0.0.1:8085
-    set MCP_USER_ID=<uid del usuario de prueba>
-    python mcp_server.py
-
-Requiere `pip install mcp` (ver requirements-mcp.txt). Ninguna herramienta
-mueve dinero: `prepare_transfer` solo devuelve una propuesta.
-"""
-
 from __future__ import annotations
 
 import asyncio

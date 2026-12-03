@@ -1,8 +1,6 @@
 import 'package:bank_app/features/transfers/domain/assistant/assistant_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
-/// Llama a la Cloud Function `assistant_chat`, donde corre el modelo de
-/// lenguaje. La clave del modelo vive solo en el servidor.
 class AssistantFunctionsDataSource {
   const AssistantFunctionsDataSource({required this.functions});
 

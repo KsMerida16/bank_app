@@ -16,6 +16,9 @@ cuentas y transferencias, protegida con JWT.
 - R6. Errores con formato único `{error: {message, reason}}` y sin detalles internos.
 - R7. Contrato documentado en `api/openapi.yaml` y `api/README.md`.
 
+- R8. La app Flutter puede transferir a través de la API (`--dart-define=API_BASE_URL=...`); sin esa opción usa la Cloud
+  Function directamente. Los errores de la API se traducen a `Failure` con su `reason` para mostrarlos en es/en.
+
 ## Criterios de aceptación
 - Sin token → 401; token inválido → 401; esquema distinto de Bearer → 401.
 - Transferir desde una cuenta ajena → 403 y la función de transferencia no se llama.

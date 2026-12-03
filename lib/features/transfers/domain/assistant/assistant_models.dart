@@ -1,9 +1,3 @@
-/// Modelos del asistente de transferencias.
-///
-/// Tiene dos entradas: un flujo guiado de botones (con reglas fijas) y una
-/// caja de texto libre atendida por un modelo de lenguaje en el servidor. En
-/// ambos casos nada de lo que escriba el usuario se interpreta como una
-/// instrucción en la app, y el dinero solo se mueve al confirmar el resumen.
 library;
 
 enum AssistantStep {
@@ -35,18 +29,12 @@ enum AssistantMessageKind {
   transferFailed,
   escalate,
 
-  /// Respuesta de texto del asistente con IA (`params['text']`). Es un dato:
-  /// siempre se muestra como texto plano.
   aiText,
 
-  /// El asistente con IA no respondió; se invita a usar los botones.
   aiUnavailable,
 
-  /// Eco de una opción elegida por el usuario (`params['action']`).
   userAction,
 
-  /// Eco de un dato escrito o elegido por el usuario (`params['text']`).
-  /// Siempre se muestra como texto plano.
   userText,
 }
 
@@ -61,7 +49,6 @@ class AssistantMessage {
       kind == AssistantMessageKind.userText;
 }
 
-/// Datos de la transferencia que se está armando.
 class TransferDraft {
   const TransferDraft({
     this.destination,
@@ -91,7 +78,6 @@ class TransferDraft {
   );
 }
 
-/// Resultado de la última transferencia hecha desde el asistente.
 class CompletedTransfer {
   const CompletedTransfer({
     required this.amount,
@@ -140,19 +126,15 @@ class AssistantState {
   );
 }
 
-/// Un turno de la conversación con el asistente con IA.
 class AiTurn {
   const AiTurn(this.role, this.content);
 
-  /// `user` o `assistant`.
   final String role;
   final String content;
 
   Map<String, String> toJson() => {'role': role, 'content': content};
 }
 
-/// Transferencia que el asistente con IA dejó preparada. No mueve dinero:
-/// la app la muestra como resumen y el usuario debe confirmarla.
 class TransferProposal {
   const TransferProposal({
     required this.fromAccountNumber,

@@ -10,7 +10,6 @@ export function isAccountNumber(value: unknown): value is string {
   return typeof value === "string" && ACCOUNT_NUMBER.test(value);
 }
 
-/** Valida el cuerpo de POST /transfers. Las reglas de negocio finales las aplica el servicio Python. */
 export function parseTransferBody(body: unknown): TransferInput {
   if (typeof body !== "object" || body === null) {
     throw new ApiError(400, "El cuerpo debe ser un objeto JSON.", "invalid_body");

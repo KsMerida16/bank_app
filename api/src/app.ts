@@ -19,18 +19,24 @@ export interface Dependencies {
   transfers: TransferGateway;
 }
 
-/** Crea la aplicación con sus dependencias inyectadas (facilita las pruebas). */
 export function createApp({ verifier, data, transfers }: Dependencies) {
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json({ limit: "10kb" }));
 
-  // Público: solo para comprobar que el servicio está arriba.
+  app.use((req, res, next) => {
+    res.on("finish", () => {
+      if (process.env.NODE_ENV !== "test") {
+        console.log(`${req.method} ${req.path} -> ${res.statusCode}`);
+      }
+    });
+    next();
+  });
+
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
 
-  // Todo lo demás exige JWT.
   const auth = requireAuth(verifier);
 
   app.get("/accounts", auth, async (req, res, next) => {
@@ -50,7 +56,6 @@ export function createApp({ verifier, data, transfers }: Dependencies) {
       const limit = parsePageSize(req.query.limit);
       const cursor = parseCursor(req.query.cursor);
       const uid = req.user!.uid;
-      // Autorización: solo se consultan cuentas propias.
       if (!(await data.ownsAccount(uid, number))) {
         throw new ApiError(404, "La cuenta no existe.", "account_not_found");
       }
@@ -77,7 +82,6 @@ export function createApp({ verifier, data, transfers }: Dependencies) {
     next(new ApiError(404, "Ruta no encontrada.", "not_found"));
   });
 
-  // Manejo central de errores: formato único y sin filtrar detalles internos.
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ApiError) {
       res.status(err.status).json({ error: { message: err.message, reason: err.reason } });

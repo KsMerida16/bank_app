@@ -1,6 +1,3 @@
-/// Cuenta de destino guardada por el cliente para transferir más rápido.
-/// El número de cuenta es la identidad: no puede haber dos favoritas con el
-/// mismo número.
 class FavoriteAccount {
   const FavoriteAccount({required this.alias, required this.accountNumber});
 

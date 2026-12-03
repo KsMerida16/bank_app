@@ -39,23 +39,23 @@ void main() {
     },
   );
 
-  test('los providers de infraestructura son los únicos que tocan Firebase', () {
-    // Sin Firebase.initializeApp, leer los use cases solo con overrides
-    // no debe instanciar FirebaseAuth/Firestore.
-    final container = ProviderContainer(
-      overrides: [
-        authenticationRepositoryProvider.overrideWithValue(
-          MockAuthenticationRepository(),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+  test(
+    'los providers de infraestructura son los únicos que tocan Firebase',
+    () {
+      final container = ProviderContainer(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(
+            MockAuthenticationRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    expect(() => container.read(signInUseCaseProvider), returnsNormally);
-    expect(() => container.read(signedInUseCaseProvider), returnsNormally);
-    expect(() => container.read(signOutUseCaseProvider), returnsNormally);
-    // firebaseAuthProvider / firestoreProvider existen como puntos de inyección.
-    expect(firebaseAuthProvider, isNotNull);
-    expect(firestoreProvider, isNotNull);
-  });
+      expect(() => container.read(signInUseCaseProvider), returnsNormally);
+      expect(() => container.read(signedInUseCaseProvider), returnsNormally);
+      expect(() => container.read(signOutUseCaseProvider), returnsNormally);
+      expect(firebaseAuthProvider, isNotNull);
+      expect(firestoreProvider, isNotNull);
+    },
+  );
 }

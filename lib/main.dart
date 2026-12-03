@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bank_app/core/environment/env.dart';
+import 'package:bank_app/core/logging/app_logger.dart';
 import 'package:bank_app/core/navigation/router.dart';
 import 'package:bank_app/core/notifications/action_notifications.dart';
 import 'package:bank_app/core/notifications/notification_service.dart';
@@ -21,14 +22,16 @@ import 'package:bank_app/core/environment/emulators.dart';
 
 final _notificationsService = NotificationsService();
 
-Future<void> runProject() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
+Future<void> _initFirebase() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await connectToEmulators();
+}
 
-  await Env.initialize();
-  await LocalStorage().init();
+Future<void> runProject() async {
+  final startup = Stopwatch()..start();
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Future.wait([_initFirebase(), Env.initialize(), LocalStorage().init()]);
 
   final container = ProviderContainer(
     overrides: [
@@ -42,6 +45,7 @@ Future<void> runProject() async {
   );
 
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
+  AppLogger.info('Arranque hasta runApp: ${startup.elapsedMilliseconds} ms');
 
   unawaited(_notificationsService.init(container));
 }

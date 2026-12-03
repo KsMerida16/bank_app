@@ -4,5 +4,6 @@ abstract class AuthenticationRepository {
   Future<User> signInWithEmailAndPassword(String email, String password);
   Future<void> signOut();
   Future<bool> isSignedIn();
+  Future<User?> getCurrentUser();
   Future<String> getAccessToken();
 }

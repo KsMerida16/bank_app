@@ -48,6 +48,18 @@ class FirebaseAuthenticationDataSource {
 
   Future<bool> isLoggedIn() async => _firebaseAuth.currentUser != null;
 
+  AuthModel? currentSession() {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) {
+      return null;
+    }
+    return AuthModel(
+      id: user.uid,
+      email: user.email ?? '',
+      username: user.displayName ?? '',
+    );
+  }
+
   Future<UserModel> register(String email, String password) async {
     try {
       final credential = await _firebaseAuth.createUserWithEmailAndPassword(

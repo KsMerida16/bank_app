@@ -9,8 +9,8 @@ Mostrar el historial de transacciones del cliente cargando por páginas para red
 - [x] `hasMore` es falso cuando la página llega incompleta.
 - [x] Estado de carga de la página siguiente independiente del estado de la pantalla.
 - [x] Un error al paginar NO reemplaza el dashboard completo por pantalla de error.
-- [ ] Cursor basado en `DocumentSnapshot` o timestamp tipado (no string).
-- [ ] Índice compuesto documentado/desplegado (`user_id` + `timestamp`).
+- [x] Cursor basado en `DocumentSnapshot` o timestamp tipado (no string).
+- [x] Índice compuesto documentado/desplegado (`user_id` + `timestamp`).
 
 ## Riesgos
 Lecturas excesivas (costo), datos de otro usuario si las reglas no filtran por dueño (ver `firestore.rules`).

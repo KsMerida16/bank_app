@@ -1,4 +1,5 @@
 import 'package:bank_app/core/catalogs/data/data_sources/firebase_catalogs_data_source.dart';
+import 'package:bank_app/core/catalogs/data/mappers/catalog_mapper.dart';
 import 'package:bank_app/core/catalogs/domain/entities/catalog.dart';
 import 'package:bank_app/core/catalogs/domain/repositories/catalog_repository.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
@@ -21,7 +22,7 @@ class CatalogsRepositoryImpl implements CatalogRepository {
         tableName,
       );
       final catalogs = List<Catalog>.unmodifiable(
-        catalogModels.map(Catalog.fromModel),
+        catalogModels.map((model) => model.toEntity()),
       );
       _cache[tableName] = catalogs;
       return catalogs;

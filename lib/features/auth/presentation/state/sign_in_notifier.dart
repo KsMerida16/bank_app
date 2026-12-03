@@ -1,5 +1,6 @@
 import 'package:bank_app/core/logging/app_logger.dart';
 import 'package:bank_app/features/auth/di/auth_providers.dart';
+import 'package:bank_app/features/auth/domain/use_cases/get_current_user_use_case.dart';
 import 'package:bank_app/features/auth/domain/use_cases/signed_in_use_case.dart';
 import 'package:bank_app/features/auth/domain/use_cases/sing_in_use_case.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_state.dart';
@@ -10,6 +11,7 @@ final signInRiverpodProvider =
       (ref) => SignInNotifier(
         signInUseCase: ref.watch(signInUseCaseProvider),
         signedInUseCase: ref.watch(signedInUseCaseProvider),
+        getCurrentUserUseCase: ref.watch(getCurrentUserUseCaseProvider),
       ),
     );
 
@@ -17,12 +19,15 @@ class SignInNotifier extends StateNotifier<SignInState> {
   SignInNotifier({
     required SignInUseCase signInUseCase,
     required SignedInUseCase signedInUseCase,
+    required GetCurrentUserUseCase getCurrentUserUseCase,
   }) : _signInUseCase = signInUseCase,
        _isSignedInUseCase = signedInUseCase,
+       _getCurrentUserUseCase = getCurrentUserUseCase,
        super(SignInInitialState());
 
   final SignInUseCase _signInUseCase;
   final SignedInUseCase _isSignedInUseCase;
+  final GetCurrentUserUseCase _getCurrentUserUseCase;
 
   Future<void> checkIfLogged() async {
     state = SignInCheckingCacheState();
@@ -31,7 +36,13 @@ class SignInNotifier extends StateNotifier<SignInState> {
       final isLogged = await _isSignedInUseCase.call();
 
       if (isLogged) {
-        state = SignInSuccessState('Usuario', 'male', '');
+        final user = await _getCurrentUserUseCase.call();
+        final name = user?.fullName ?? '';
+        state = SignInSuccessState(
+          name.isEmpty ? 'Usuario' : name,
+          user?.gender ?? '',
+          user?.image ?? '',
+        );
       } else {
         state = SignInInitialState();
       }

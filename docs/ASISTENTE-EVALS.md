@@ -21,7 +21,7 @@ Ejecutar `flutter test test/features/transfers/assistant_controller_test.dart` y
 
 | Fecha | Ejecuciones | Resultado |
 |---|---|---|
-| (completar tras correr las pruebas) | | |
+| 2026-12-02 | `flutter test` completo (incluye `assistant_controller_test.dart`) y `pytest` del agente | Todas las pruebas pasan; casos 5 y 5b al 100 %; ninguna transferencia sin confirmación. CI en verde en el PR #15 |
 
 ## Prueba manual en emulador (con emuladores de Firebase)
 1. Ingresar como Ana → acceso rápido **Asistente** → **Consultar saldo**: aparecen dos cuentas con números enmascarados.

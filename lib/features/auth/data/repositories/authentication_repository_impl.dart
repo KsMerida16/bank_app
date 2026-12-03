@@ -35,6 +35,24 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
   }
 
   @override
+  Future<User?> getCurrentUser() async {
+    final session = _firebaseAuthenticationDataSource.currentSession();
+    if (session == null) {
+      return null;
+    }
+    try {
+      final user = await _firestoreUsersDataSource.getUser(session.id);
+      return user.toEntity();
+    } catch (e) {
+      AppLogger.warning(
+        'Perfil no disponible al restaurar la sesión '
+        '(${mapToFailure(e).runtimeType})',
+      );
+      return User(email: session.email, name: session.username);
+    }
+  }
+
+  @override
   Future<User> signInWithEmailAndPassword(String email, String password) async {
     final authModel = await _firebaseAuthenticationDataSource.login(
       UserPasswordModel(email: email, password: password),

@@ -13,7 +13,7 @@ Permitir a un cliente iniciar y cerrar sesión de forma segura y proteger las ru
 - [x] Rutas privadas redirigen a `/signin` si no hay sesión (go_router `redirect`).
 - [x] Cerrar sesión limpia el estado y vuelve al login.
 - [x] Ninguna credencial aparece en logs (`AppLogger`, sin datos sensibles).
-- [ ] Al reiniciar la app, la sesión vigente de Firebase se restaura (`checkIfLogged` al arranque).
+- [x] Al reiniciar la app, la sesión vigente de Firebase se restaura (`checkIfLogged` al arranque) y se carga el perfil real.
 - [ ] Si falla la carga del perfil, se informa al usuario en vez de entrar con datos parciales.
 - [x] Búsqueda de perfil por `uid` (no por email).
 

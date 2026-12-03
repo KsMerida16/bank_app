@@ -1,3 +1,4 @@
+import 'package:bank_app/core/di/core_providers.dart';
 import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/features/accounts/domain/entities/bank_card.dart';
 import 'package:bank_app/core/navigation/router.dart';
@@ -14,7 +15,6 @@ import 'package:bank_app/l10n/app_localizations.dart';
 import 'package:bank_app/theme/colors_scope.dart';
 import 'package:bank_app/theme/theme_helpers.dart';
 import 'package:bank_app/widgets/bottom_nav.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,7 +48,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
   }
 
   String? _resolveDashboardUserId() {
-    final uid = firebase_auth.FirebaseAuth.instance.currentUser?.uid.trim();
+    final uid = ref.read(firebaseAuthProvider).currentUser?.uid.trim();
     if (uid != null && uid.isNotEmpty) return uid;
 
     return null;

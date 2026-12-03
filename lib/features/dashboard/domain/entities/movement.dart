@@ -1,4 +1,3 @@
-import 'package:bank_app/features/dashboard/data/models/movement_model.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'movement.freezed.dart';
@@ -14,32 +13,4 @@ abstract class Movement with _$Movement {
     required String sign,
     required String category,
   }) = _Movement;
-}
-
-extension MovementExtension on Movement {
-  MovementModel toModel() {
-    return MovementModel(
-      date: date,
-      timestamp: timestamp,
-      description: description,
-      amount: amount,
-      type: type,
-      sign: sign,
-      category: category,
-    );
-  }
-}
-
-extension MovementFromModelExtension on MovementModel {
-  Movement fromModel() {
-    return Movement(
-      date: date,
-      timestamp: timestamp,
-      description: description,
-      amount: amount,
-      type: type,
-      sign: sign,
-      category: category,
-    );
-  }
 }

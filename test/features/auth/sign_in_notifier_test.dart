@@ -1,5 +1,6 @@
 import 'package:bank_app/features/users/domain/entities/user.dart';
 import 'package:bank_app/features/auth/domain/repositories/authentication_repository.dart';
+import 'package:bank_app/features/auth/domain/use_cases/get_current_user_use_case.dart';
 import 'package:bank_app/features/auth/domain/use_cases/signed_in_use_case.dart';
 import 'package:bank_app/features/auth/domain/use_cases/sing_in_use_case.dart';
 import 'package:bank_app/features/auth/presentation/state/sign_in_notifier.dart';
@@ -19,6 +20,9 @@ void main() {
     notifier = SignInNotifier(
       signInUseCase: SignInUseCase(authenticationRepository: repository),
       signedInUseCase: SignedInUseCase(authenticationRepository: repository),
+      getCurrentUserUseCase: GetCurrentUserUseCase(
+        authenticationRepository: repository,
+      ),
     );
   });
 
@@ -71,12 +75,26 @@ void main() {
   });
 
   group('SignInNotifier.checkIfLogged', () {
-    test('sesión activa -> SignInSuccessState', () async {
+    test('sesión activa -> SignInSuccessState con el perfil real', () async {
+      const user = User(email: 'a@b.com', name: 'Ana', surname: 'Díaz');
       when(() => repository.isSignedIn()).thenAnswer((_) async => true);
+      when(() => repository.getCurrentUser()).thenAnswer((_) async => user);
 
       await notifier.checkIfLogged();
 
       expect(notifier.state, isA<SignInSuccessState>());
+      final state = notifier.state as SignInSuccessState;
+      expect(state.userName, 'Ana Díaz');
+    });
+
+    test('sesión activa sin perfil usa el nombre por defecto', () async {
+      when(() => repository.isSignedIn()).thenAnswer((_) async => true);
+      when(() => repository.getCurrentUser()).thenAnswer((_) async => null);
+
+      await notifier.checkIfLogged();
+
+      final state = notifier.state as SignInSuccessState;
+      expect(state.userName, 'Usuario');
     });
 
     test('sin sesión -> SignInInitialState', () async {

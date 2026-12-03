@@ -7,7 +7,7 @@
 - [x] T6 Mapeo de `FirebaseFunctionsException` a `Failure` (nuevo `ValidationFailure`)
 - [x] T7 Modo emuladores para la demostración y seed de datos
 - [x] T8 Job de CI para el backend
-- [ ] T9 Mensajes del servidor por código de motivo + l10n (en/es)
-- [ ] T10 `account_number` en movimientos y filtro por cuenta en el dashboard
-- [ ] T11 Idempotencia por clave de operación
-- [ ] T12 Prueba de widget del formulario de transferencia
+- [x] T9 Mensajes del servidor por código de motivo + l10n (en/es)
+- [x] T10 `product_id` (número de cuenta) en movimientos y filtro por cuenta en el dashboard
+- [x] T11 Idempotencia por clave de operación
+- [x] T12 Prueba de widget del formulario de transferencia

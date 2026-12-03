@@ -35,17 +35,17 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 ## Guion de demostración (3 minutos)
 1. **(30 s) Qué es y cómo está hecho.** App bancaria Flutter con Clean Architecture por feature; el backend
    de transferencias es una Cloud Function en Python. Mostrar `docs/ARCHITECTURE.md` o el grafo (`graph.html`).
-2. **(75 s) Transferencia en vivo (emuladores).** Entrar como Ana, tocar el chip favorito "Carlos" (llena la
+2. **(60 s) Transferencia en vivo (emuladores).** Entrar como Ana, tocar el chip favorito "Carlos" (llena la
    cuenta destino), transferir Q 600: se muestra el aviso de comisión (1 %, desde Q 500). Ver el saldo actualizado
    y, en el carrusel, que cada tarjeta/cuenta muestra solo sus movimientos (transferencia y comisión). Mostrar en el
    panel del emulador (localhost:4000) los movimientos creados.
-3. **(30 s) Seguridad.** Probar un monto mayor al saldo (error controlado). Explicar: el cliente no escribe datos
+3. **(25 s) Seguridad.** Probar un monto mayor al saldo (error controlado). Explicar: el cliente no escribe datos
    bancarios, las reglas niegan todo por defecto, validación y transacción en el servidor, números enmascarados.
-4. **(30 s) Calidad y CI.** Mostrar GitHub Actions en verde (analyze, test, pytest) y `/validar-cambios`.
-5. **(30 s) Asistente y notificaciones.** Abrir "Asistente", consultar saldo y transferir paso a paso con confirmación;
+4. **(20 s) Calidad y CI.** Mostrar GitHub Actions en verde (analyze, test, pytest) y `/validar-cambios`.
+5. **(25 s) Asistente y notificaciones.** Abrir "Asistente", consultar saldo y transferir paso a paso con confirmación;
    mostrar la notificación local y el elemento en la pantalla de notificaciones. Mencionar el tope de Q 5,000 y que
    el servidor valida igual.
-6. **(30 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
+6. **(20 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
    (reglas publicadas = `firestore.rules`). Decir qué se revisó a mano (ver `docs/IA.md`, sección 6).
 
 ### Extra: API en Node.js + TypeScript con JWT (45 s, opcional)

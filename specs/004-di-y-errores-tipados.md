@@ -9,8 +9,8 @@ Desacoplar dominio de implementaciones y unificar el manejo de errores (rúbrica
 - [x] Jerarquía `Failure` sellada y `mapToFailure()` para Firebase y Dio.
 - [x] Ningún `throw Exception('texto')` en `lib/`.
 - [x] Tests: mapper, data source de auth, repositorio de auth, repositorio de movimientos, override de providers.
-- [ ] Entidades de dominio puras para `Account` y `Card` (hoy el dominio devuelve modelos de data).
-- [ ] Mensajes de `Failure` localizados (l10n) en la capa de presentación.
+- [x] Entidades de dominio puras para `Account` y `Card` (hoy el dominio devuelve modelos de data).
+- [x] Mensajes de `Failure` localizados (l10n) en la capa de presentación.
 
 ## Decisiones
 - Riverpod como composition root en lugar de `get_it`: un solo mecanismo de DI, overrides triviales en tests.

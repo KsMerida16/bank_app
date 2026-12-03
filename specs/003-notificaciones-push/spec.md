@@ -3,6 +3,8 @@
 ## Objetivo
 Informar al cliente de eventos relevantes (transferencias, pagos, seguridad, promociones) en primer y segundo plano.
 
+> Estado: núcleo completo; la asociación del token al usuario y el handler en segundo plano quedan diferidos (fuera de la rúbrica y de la demostración).
+
 ## Criterios de aceptación
 - [x] Solicita permisos y obtiene token FCM.
 - [x] Foreground: se agrega a la bandeja de la app y se muestra notificación local.

@@ -17,9 +17,9 @@ validación y escritura en el servidor. El cliente nunca escribe saldos ni movim
 - [x] Los números de cuenta se guardan enmascarados en el movimiento (`****1234`).
 - [x] La app muestra el error del servidor sin cerrarse y refresca el dashboard al éxito.
 - [x] Las reglas de Firestore siguen bloqueando toda escritura desde el cliente.
-- [ ] Mensajes de error traducidos por código de motivo (hoy el servidor responde en español).
-- [ ] Movimientos asociados a una cuenta (`account_number`) para filtrar por cuenta.
-- [ ] Idempotencia (clave de operación) para evitar duplicados por reintentos.
+- [x] Mensajes de error traducidos por código de motivo (hoy el servidor responde en español).
+- [x] Movimientos asociados a una cuenta (`product_id` = número de cuenta) para filtrar por cuenta.
+- [x] Idempotencia (clave de operación) para evitar duplicados por reintentos.
 
 ## Riesgos
 Doble envío por reintento de red; condiciones de carrera entre dos transferencias simultáneas

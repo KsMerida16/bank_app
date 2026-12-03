@@ -6,6 +6,6 @@
 - [x] T4 App: identificador, envío y reutilización en reintentos
 - [x] T5 App: `Failure.reason`, mapper y textos l10n es/en
 - [x] T6 Pruebas Flutter
-- [ ] T7 `pytest`, `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
+- [x] T7 `pytest`, `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
 - [ ] T8 Verificación manual: transferencia normal; error de saldo en español e inglés; reintento tras cortar la conexión
 - [ ] T9 Captura de evidencia (movimientos sin duplicar; documento en `operations` en el emulador)

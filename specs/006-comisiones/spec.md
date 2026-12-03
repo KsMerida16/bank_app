@@ -20,7 +20,7 @@ Las transferencias ya se ejecutan en el servidor (spec 005); esta spec agrega el
 - [x] Sin comisión bajo Q 500.00 (pruebas con Q0.01 y Q499.99); comisión desde Q 500.00 y máximo Q 50.00 (pruebas con Q500 y Q50,000).
 - [x] Saldo insuficiente por la comisión: error y ningún dato escrito.
 - [x] Los tres movimientos tienen `timestamp` distinto (es el cursor de paginación).
-- [ ] La app informa la regla de comisión en el formulario y muestra la comisión cobrada al terminar.
+- [x] La app informa la regla de comisión en el formulario y muestra la comisión cobrada al terminar.
 
 ## Fuera de alcance
 - Acreditar la comisión a una cuenta de ingresos del banco (siguiente paso).

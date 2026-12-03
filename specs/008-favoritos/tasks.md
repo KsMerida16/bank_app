@@ -8,6 +8,6 @@
 - [x] T6 UI: estrella, chips y diálogo de alias
 - [x] T7 Reglas de Firestore y seed
 - [x] T8 Pruebas unitarias
-- [ ] T9 `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
+- [x] T9 `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
 - [ ] T10 Verificación manual en emulador (guardar, usar chip, eliminar, sin duplicados)
 - [ ] T11 Captura de evidencia

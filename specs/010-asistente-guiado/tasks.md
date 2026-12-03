@@ -6,6 +6,6 @@
 - [x] T4 Pantalla, ruta y acceso rápido
 - [x] T5 Textos l10n es/en
 - [x] T6 Notificación al completar la transferencia
-- [ ] T7 `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
+- [x] T7 `flutter gen-l10n`, `flutter analyze`, `flutter test` en verde
 - [ ] T8 Verificación manual en emulador (ver `docs/ASISTENTE-EVALS.md`, sección manual)
 - [ ] T9 Capturas de evidencia

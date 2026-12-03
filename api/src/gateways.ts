@@ -18,7 +18,6 @@ function firebaseApp(): App {
   return getApps()[0] ?? initializeApp({ projectId: process.env.GCLOUD_PROJECT });
 }
 
-/** Verifica el JWT (ID token de Firebase). Con FIREBASE_AUTH_EMULATOR_HOST usa el emulador. */
 export class FirebaseTokenVerifier implements TokenVerifier {
   async verify(token: string): Promise<string> {
     const decoded = await getAuth(firebaseApp()).verifyIdToken(token);
@@ -26,7 +25,6 @@ export class FirebaseTokenVerifier implements TokenVerifier {
   }
 }
 
-/** Lectura de cuentas y movimientos en Firestore (solo lectura). */
 export class FirestoreBankData implements BankData {
   private get db() {
     return getFirestore(firebaseApp());
@@ -97,12 +95,6 @@ const STATUS_BY_CODE: Record<string, number> = {
 
 type Fetcher = typeof fetch;
 
-/**
- * Ejecuta la transferencia llamando a la Cloud Function `transfer_funds` (Python),
- * que concentra las reglas de negocio, las comisiones y la idempotencia.
- * Esta API NO duplica esas reglas: solo valida el formato y reenvía el JWT.
- * Protocolo "callable": POST {data: ...} con `Authorization: Bearer <JWT>`.
- */
 export class CloudFunctionTransferGateway implements TransferGateway {
   constructor(
     private readonly url: string,

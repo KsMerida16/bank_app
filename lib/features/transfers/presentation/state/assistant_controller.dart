@@ -56,11 +56,7 @@ class AssistantController extends StateNotifier<AssistantState> {
   final AskAssistant? _ask;
   final List<AiTurn> _aiHistory = [];
 
-  /// Identificador de idempotencia de la transferencia en curso: se conserva
-  /// entre reintentos y se descarta al terminar, cancelar o derivar.
   String? _operationId;
-
-  // ── Consultas (sin aprobación: solo lectura) ──────────────────────────────
 
   void showBalances() {
     if (state.busy) return;
@@ -118,12 +114,6 @@ class AssistantController extends StateNotifier<AssistantState> {
     );
   }
 
-  // ── Texto libre con IA ────────────────────────────────────────────────────
-
-  /// Envía una consulta en lenguaje natural. Lo que responda el modelo es solo
-  /// texto; si deja una transferencia preparada, se revalida aquí y se pasa al
-  /// resumen de confirmación (L1). Nada se envía al servidor de transferencias
-  /// hasta que el usuario confirme.
   Future<void> askAi(String raw) async {
     final text = raw.trim();
     if (state.busy || state.step != AssistantStep.menu || text.isEmpty) return;
@@ -182,9 +172,6 @@ class AssistantController extends StateNotifier<AssistantState> {
     );
   }
 
-  /// Defensa en capas: aunque la propuesta venga del servidor, aquí se exige
-  /// que el origen sea una cuenta del usuario, que el destino sea un número
-  /// válido y que el monto respete el límite del asistente.
   void _applyProposal(
     TransferProposal proposal,
     List<AssistantMessage> messages,
@@ -237,8 +224,6 @@ class AssistantController extends StateNotifier<AssistantState> {
     );
   }
 
-  // ── Transferencia guiada ──────────────────────────────────────────────────
-
   void startTransfer() {
     if (state.busy) return;
     _operationId = null;
@@ -266,7 +251,6 @@ class AssistantController extends StateNotifier<AssistantState> {
 
   void chooseFavorite(FavoriteAccount favorite) {
     if (state.busy || state.step != AssistantStep.pickDestination) return;
-    // Solo se aceptan favoritas que existan realmente en la lista del usuario.
     final exists = _loadFavorites().any(
       (f) => f.accountNumber == favorite.accountNumber,
     );
@@ -346,7 +330,6 @@ class AssistantController extends StateNotifier<AssistantState> {
       return;
     }
     if (amount > maxAmount) {
-      // E1: se deriva a una persona o al formulario; no se transfiere.
       _operationId = null;
       state = state.copyWith(
         step: AssistantStep.menu,
@@ -382,8 +365,6 @@ class AssistantController extends StateNotifier<AssistantState> {
     );
   }
 
-  /// L1: único punto donde se llama al servidor. Solo funciona en el paso de
-  /// confirmación y con el borrador completo.
   Future<void> confirm() async {
     final draft = state.draft;
     if (state.busy ||
@@ -430,7 +411,6 @@ class AssistantController extends StateNotifier<AssistantState> {
         'code': failure.reason ?? '',
       });
       if (attempts >= maxFailedAttempts) {
-        // E2: se detiene y se deriva; no se reintenta solo.
         _operationId = null;
         state = AssistantState(
           messages: [
@@ -449,7 +429,6 @@ class AssistantController extends StateNotifier<AssistantState> {
     }
   }
 
-  /// Cancela la operación en curso sin mover dinero.
   void cancel() {
     if (state.busy || state.step == AssistantStep.menu) return;
     _operationId = null;
@@ -464,8 +443,6 @@ class AssistantController extends StateNotifier<AssistantState> {
       ],
     );
   }
-
-  // ── Internos ──────────────────────────────────────────────────────────────
 
   void _afterDestination(
     TransferDraft draft, {

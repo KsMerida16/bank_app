@@ -60,8 +60,6 @@ class FavoritesNotifier extends StateNotifier<FavoritesState> {
     }
   }
 
-  /// Guarda una favorita. Devuelve `false` si falló (el mensaje queda en
-  /// `state.error`).
   Future<bool> add(String alias, String accountNumber) async {
     try {
       final saved = await _saveFavorite(

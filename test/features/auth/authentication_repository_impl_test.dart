@@ -61,7 +61,6 @@ void main() {
 
     expect(user.fullName, 'Ana López');
     expect(user.gender, 'female');
-    // El perfil se busca por UID, no por correo.
     verify(() => usersDataSource.getUser('uid-1')).called(1);
   });
 

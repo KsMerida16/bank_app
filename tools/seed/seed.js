@@ -1,20 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-/**
- * Carga de datos de demostración para BankPick.
- *
- *   node seed.js --dry-run     -> muestra lo que crearía (no requiere llave)
- *   node seed.js --yes         -> crea usuarios en Authentication y documentos en Firestore
- *
- * Requiere (solo sin --dry-run):
- *   GOOGLE_APPLICATION_CREDENTIALS = ruta a la llave de cuenta de servicio (.json)
- *     (o, para emuladores locales: FIRESTORE_EMULATOR_HOST y FIREBASE_AUTH_EMULATOR_HOST)
- *   SEED_PASSWORD                  = contraseña (mín. 8) para los usuarios demo
- *
- * Es idempotente: ids determinísticos y `set`, se puede ejecutar varias veces.
- * Seguridad: no se guardan CVV ni números de tarjeta reales (valores enmascarados).
- */
 
 const DEMO_USERS = [
   {
@@ -52,7 +38,6 @@ const CATALOGS = [
   { table: 'account_type', code: 'CHECKING', description_en: 'Checking', description_es: 'Monetaria' },
 ];
 
-// Generador pseudoaleatorio determinístico (mismos datos en cada corrida).
 function rng(seed) {
   let s = seed >>> 0;
   return () => {
@@ -106,7 +91,6 @@ function buildDocsForUser(user, uid, index) {
     },
   );
 
-  // Enmascarado a propósito: nunca guardar PAN completo ni CVV.
   const cardNumber = `**** **** **** ${4242 + index}`;
   const accountNumbers = [docs.accounts[0].data.number, docs.accounts[1].data.number];
 
@@ -132,14 +116,12 @@ function buildDocsForUser(user, uid, index) {
       data: {
         user_id: uid,
         date,
-        timestamp, // único por usuario y ordenable como texto (cursor de paginación)
+        timestamp,
         description: tpl.description,
         amount,
         type: tpl.sign === '+' ? 'Crédito' : 'Débito',
         sign: tpl.sign,
         category: tpl.category,
-        // Producto del carrusel: las compras van a la tarjeta y las
-        // transferencias a una de las cuentas.
         product_id:
           tpl.category === 'Transfer'
             ? accountNumbers[Math.floor(rand() * accountNumbers.length)]
@@ -177,7 +159,6 @@ async function main() {
     }
     admin = require('firebase-admin');
     if (useEmulator) {
-      // Emuladores locales: no hace falta llave de cuenta de servicio.
       projectId = process.env.GCLOUD_PROJECT || 'bankpick-dev';
       admin.initializeApp({ projectId });
     } else {
@@ -237,7 +218,6 @@ async function main() {
     for (const { id, data } of docs) batch.set(db.collection(collection).doc(id), data);
     await batch.commit();
   }
-  // Favorita de demostración: Ana guarda la cuenta de ahorro de Carlos.
   const ana = all.users[0];
   const carlosSavings = all.accounts.find((a) => a.id === `${all.users[1].id}_acc_1`);
   await db

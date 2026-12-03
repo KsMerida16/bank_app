@@ -26,7 +26,6 @@ class TransferError extends TransferState {
   const TransferError(this.message, {this.reason});
   final String message;
 
-  /// Motivo estable del backend para mostrar el mensaje traducido.
   final String? reason;
 }
 

@@ -15,8 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Asistente: botones para consultar saldos, ver favoritas y transferir, y una
-/// caja de texto libre atendida por IA. Siempre confirma antes de mover dinero.
 class AssistantPage extends ConsumerStatefulWidget {
   const AssistantPage({super.key});
 
@@ -122,10 +120,8 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       case AssistantMessageKind.aiUnavailable:
         return t.assistantAiUnavailable;
       case AssistantMessageKind.aiText:
-        // Dato del modelo: texto plano, sin Markdown.
         return toPlainText(p['text'] ?? '');
       case AssistantMessageKind.userText:
-        // Dato del usuario: siempre texto plano.
         return p['text'] ?? '';
     }
   }
@@ -183,7 +179,6 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       );
     }
 
-    // Puntos animados mientras la IA piensa (como "escribiendo...").
     final aiThinking =
         state.busy &&
         state.messages.isNotEmpty &&
@@ -369,8 +364,6 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
   }
 }
 
-/// Burbuja con tres puntos que suben y bajan, como el indicador de
-/// "escribiendo" de los chats.
 class _TypingBubble extends StatefulWidget {
   const _TypingBubble();
 
@@ -424,9 +417,8 @@ class _TypingBubbleState extends State<_TypingBubble>
   }
 
   Widget _dot(Color color, int index) {
-    // Cada punto va desfasado un tercio del ciclo.
     final t = (_controller.value + (2 - index) / 3) % 1.0;
-    final wave = t < 0.5 ? t * 2 : (1 - t) * 2; // 0 -> 1 -> 0
+    final wave = t < 0.5 ? t * 2 : (1 - t) * 2;
     return Transform.translate(
       offset: Offset(0, -5 * wave),
       child: Opacity(

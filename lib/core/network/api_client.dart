@@ -3,10 +3,6 @@ import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:bank_app/core/network/api_interceptor.dart';
 import 'package:dio/dio.dart';
 
-/// Cliente HTTP para backends REST (Node.js / Python).
-///
-/// Cualquier error de Dio se traduce a un `Failure` tipado; los consumidores
-/// nunca ven `DioException`.
 class ApiClient {
   ApiClient({Dio? dio})
     : dio =

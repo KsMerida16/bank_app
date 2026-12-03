@@ -14,7 +14,6 @@ class FirebaseAuthenticationDataSource {
 
   Future<AuthModel> login(UserPasswordModel userPassword) async {
     try {
-      // Seguridad: jamás se registran email/contraseña en logs.
       final credential = await _firebaseAuth.signInWithEmailAndPassword(
         email: userPassword.email,
         password: userPassword.password,

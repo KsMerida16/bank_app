@@ -10,8 +10,6 @@ class CatalogsRepositoryImpl implements CatalogRepository {
 
   final FirebaseCatalogsDataSource _firebaseCatalogsDataSource;
 
-  /// Caché en memoria por tabla: los catálogos casi no cambian durante la
-  /// sesión, así que se consultan una sola vez (menos lecturas a Firestore).
   final Map<String, List<Catalog>> _cache = {};
 
   @override

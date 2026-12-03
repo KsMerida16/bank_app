@@ -6,10 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 typedef InboxAdder = void Function(AppNotification notification);
 typedef LocalNotifier = Future<void> Function(String title, String body);
 
-/// Avisa al usuario de una acción que él mismo realizó (por ejemplo, una
-/// transferencia): la guarda en la bandeja de notificaciones de la app y
-/// muestra una notificación local. Si la local falla, la bandeja igual queda
-/// actualizada.
 class ActionNotifications {
   ActionNotifications({
     required InboxAdder addToInbox,
@@ -46,10 +42,6 @@ class ActionNotifications {
   }
 }
 
-/// Cómo se muestra la notificación local. Por defecto no hace nada; `main.dart`
-/// lo conecta con `NotificationsService`. Así este archivo no depende del
-/// servicio ni del router (sin ciclos de importación) y en pruebas no toca
-/// plugins nativos.
 final localNotifierProvider = Provider<LocalNotifier>(
   (ref) => (title, body) async {},
 );

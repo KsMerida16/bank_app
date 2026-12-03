@@ -2,11 +2,6 @@ import 'package:bank_app/core/constants/app_firebase_tables.dart';
 import 'package:bank_app/core/errors/error_mapper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Favoritas del cliente: `users/{uid}/favorites/{número de cuenta}`.
-///
-/// Son preferencias del usuario (no datos bancarios), por eso las reglas de
-/// Firestore permiten que su dueño las escriba. El id del documento es el
-/// número de cuenta, así no se pueden duplicar.
 class FirebaseFavoritesDataSource {
   FirebaseFavoritesDataSource({required FirebaseFirestore firestore})
     : _firestore = firestore;

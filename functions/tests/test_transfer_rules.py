@@ -29,7 +29,6 @@ def _code_of(call):
     return info.value.code
 
 
-# --- parse_amount -----------------------------------------------------------
 def test_parse_amount_acepta_numeros_y_texto():
     assert rules.parse_amount(100) == Decimal("100.00")
     assert rules.parse_amount("25.5") == Decimal("25.50")
@@ -50,7 +49,6 @@ def test_parse_amount_respeta_el_maximo():
     assert _code_of(lambda: rules.parse_amount("50000.01")) == "invalid-argument"
 
 
-# --- clean_note -------------------------------------------------------------
 def test_clean_note_normaliza_y_limita():
     assert rules.clean_note(None) == ""
     assert rules.clean_note("  hola   mundo ") == "hola mundo"
@@ -58,9 +56,8 @@ def test_clean_note_normaliza_y_limita():
     assert _code_of(lambda: rules.clean_note(123)) == "invalid-argument"
 
 
-# --- validate_transfer ------------------------------------------------------
 def test_validate_transfer_ok():
-    _validate()  # no lanza
+    _validate()
 
 
 def test_cuenta_origen_inexistente():
@@ -94,14 +91,12 @@ def test_puede_transferir_todo_el_saldo():
     _validate(amount=Decimal("1000.00"))
 
 
-# --- apply_transfer ---------------------------------------------------------
 def test_apply_transfer_mueve_el_dinero_sin_errores_de_punto_flotante():
     new_source, new_dest = rules.apply_transfer(SOURCE, DEST, Decimal("0.10"))
     assert new_source == 999.9
     assert new_dest == 50.6
 
 
-# --- build_movements --------------------------------------------------------
 NOW = datetime(2026, 11, 25, 3, 30, 15, 123456, tzinfo=timezone.utc)
 
 
@@ -109,7 +104,6 @@ def test_build_movements_formato_de_la_app():
     debit, credit = rules.build_movements(
         now=NOW, amount=Decimal("100.00"), source=SOURCE, dest=DEST, note="renta"
     )
-    # 03:30 UTC = 21:30 del día anterior en Guatemala (UTC-6)
     assert debit["date"] == "2026-11-24"
     assert debit["timestamp"] == "2026-11-24T21:30:15.123456"
     assert (debit["type"], debit["sign"], debit["user_id"]) == ("Débito", "-", UID)
@@ -142,7 +136,6 @@ def test_la_descripcion_no_expone_el_numero_completo():
     assert "****1111" in credit["description"]
 
 
-# --- comisiones ---------------------------------------------------------------
 OWN_DEST = {"user_id": UID, "number": "1000003333", "currency": "GTQ", "balance": 10.0}
 
 
@@ -165,7 +158,6 @@ def test_comision_desde_el_umbral_y_con_maximo():
 
 
 def test_saldo_debe_cubrir_monto_mas_comision():
-    # Saldo 1000: 995 + comisión 9.95 -> excede; 990 + 9.90 -> alcanza.
     assert (
         _code_of(
             lambda: _validate(amount=Decimal("995.00"), fee=Decimal("9.95"))
@@ -193,11 +185,9 @@ def test_movimiento_de_comision():
     debit, credit = rules.build_movements(
         now=now, amount=Decimal("100"), source=SOURCE, dest=DEST
     )
-    # timestamps distintos: es el cursor de paginación
     assert len({debit["timestamp"], credit["timestamp"], mov["timestamp"]}) == 3
 
 
-# --- producto (cuenta) al que pertenece cada movimiento ---------------------------
 def test_los_movimientos_quedan_ligados_a_su_cuenta():
     now = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
     debit, credit = rules.build_movements(

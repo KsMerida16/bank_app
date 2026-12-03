@@ -5,7 +5,7 @@ import pytest
 
 import transfer_rules as rules
 
-main = pytest.importorskip("main")  # requiere firebase_functions / firebase_admin
+main = pytest.importorskip("main")
 
 
 class FakeSnap:
@@ -95,7 +95,6 @@ def store(monkeypatch):
     }
     db = FakeDb(data)
     monkeypatch.setattr(main.firestore, "client", lambda: db)
-    # La transacción real necesita Firestore: aquí el decorador no hace nada.
     monkeypatch.setattr(main.gcf, "transactional", lambda fn: fn)
     return data
 
@@ -156,9 +155,9 @@ def test_transferencia_a_terceros_cobra_comision(store):
     result = main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("1000"), "")
 
     assert result["fee"] == 10.0
-    assert result["newBalance"] == 3990.0  # 5000 - 1000 - 10
+    assert result["newBalance"] == 3990.0
     assert store["accounts"]["acc-1"]["balance"] == 3990.0
-    assert store["accounts"]["acc-2"]["balance"] == 1100.0  # recibe solo el monto
+    assert store["accounts"]["acc-2"]["balance"] == 1100.0
     fees = [m for m in store["movs"].values() if m["category"] == "Fee"]
     assert len(fees) == 1
     assert fees[0]["amount"] == 10.0
@@ -183,7 +182,6 @@ def test_entre_cuentas_propias_no_hay_comision(store):
 
 
 def test_el_saldo_debe_cubrir_la_comision(store):
-    # 998 + comisión 9.98 = 1007.98 > 1000: no se escribe nada.
     store["accounts"]["acc-1"]["balance"] = 1000.0
     with pytest.raises(rules.TransferError) as info:
         main._execute_transfer("uid-1", "1000001111", "2000002222", Decimal("998"), "")
@@ -207,7 +205,7 @@ def test_misma_operacion_no_se_repite(store):
     assert second["duplicate"] is True
     assert second["reference"] == first["reference"]
     assert second["newBalance"] == first["newBalance"]
-    assert store["accounts"]["acc-1"]["balance"] == 400.0  # solo se descontó una vez
+    assert store["accounts"]["acc-1"]["balance"] == 400.0
     assert store["accounts"]["acc-2"]["balance"] == 200.0
     assert len(store["movs"]) == 2
     assert len(store["operations"]) == 1

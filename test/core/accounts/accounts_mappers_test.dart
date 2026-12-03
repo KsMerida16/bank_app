@@ -28,7 +28,7 @@ void main() {
       'card_number': '**** **** **** 4242',
       'card_name': 'Kylie',
       'card_expiration': '12/29',
-      'card_cvv': '***', // dato viejo en Firestore: se ignora
+      'card_cvv': '***',
     });
 
     final entity = model.toEntity();

@@ -48,6 +48,14 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
 6. **(30 s) IA con criterio.** Mostrar `specs/005-transferencias/`, el grafo (`graphify query`) y la evidencia MCP
    (reglas publicadas = `firestore.rules`). Decir qué se revisó a mano (ver `docs/IA.md`, sección 6).
 
+### Extra: API en Node.js + TypeScript con JWT (45 s, opcional)
+1. Terminal: `cd api` y `npm run dev` (variables de `api/README.md`). Mostrar `docs/FLUJOS.md` (diagrama de arquitectura).
+2. Sin token: `Invoke-RestMethod http://localhost:3000/accounts` → error 401 (la API está protegida).
+3. Con el JWT del usuario demo: `/accounts` devuelve sus cuentas y `POST /transfers` transfiere; repetir el mismo
+   `operationId` devuelve `duplicate` sin mover dinero.
+4. Opcional: correr la app con `--dart-define=API_BASE_URL=http://10.0.2.2:3000` y hacer una transferencia desde la
+   pantalla: pasa por la API (se ve la petición en la terminal de la API).
+
 ### Respuestas cortas que conviene tener listas
 - **¿Por qué una Cloud Function y no escribir desde la app?** Porque el cliente no es confiable: el servidor valida
   sesión, dueño, moneda y saldo, y la transacción evita estados a medias.
@@ -85,3 +93,16 @@ realmente implementaste: el panel evalúa Conocimiento y Demostración.
   y paquetes por feature.
 - **¿Qué hace la IA y qué haces tú?** El agente propone; yo defino el diseño, reviso el código, ejecuto las
   pruebas y apruebo cada cambio.
+- **¿Qué hace la API de Node si ya existe la Cloud Function?** Es la API REST que consume la app: valida el formato,
+  autentica el JWT y comprueba que las cuentas sean del usuario; la transferencia la delega en la función de Python para
+  que las reglas de negocio, las comisiones y la idempotencia vivan en un solo lugar.
+- **¿Cómo protegen la API?** Middleware JWT: exige `Authorization: Bearer` con el ID token de Firebase y lo verifica con
+  `firebase-admin` (firma, emisor y vencimiento). El `uid` sale del token, nunca del cuerpo. Sin token, 401.
+- **¿La app usa la API?** Sí, para transferir cuando se ejecuta con `--dart-define=API_BASE_URL=...`; por defecto usa la
+  Cloud Function directamente. Ambas rutas dan el mismo resultado porque comparten el mismo contrato.
+- **¿Por qué dos backends (Python y Node)?** Cada uno tiene su responsabilidad: Python concentra las reglas de negocio y
+  las transacciones; Node expone la API REST segura para la app. Así se puede cambiar uno sin tocar al otro.
+- **¿Cómo documentaron la API?** Contrato OpenAPI (`api/openapi.yaml`), `api/README.md` y 41 pruebas con jest y supertest.
+- **¿Dónde están los diagramas?** `docs/FLUJOS.md` (Mermaid): arquitectura, transferencia, login, asistente y CI.
+- **¿Cómo usaron la IA y cómo la verificaron?** `docs/PROMPTS.md`: prompts, resultado, cómo se verificó y los errores
+  de la IA que se detectaron (modelo no disponible, dependencia incompatible, argumentos en orden equivocado).

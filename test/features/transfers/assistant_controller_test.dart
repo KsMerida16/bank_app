@@ -1,6 +1,3 @@
-// Casos tipo "evals" del asistente guiado (docs/ASISTENTE-EVALS.md).
-// Meta: cero transferencias sin confirmación y cero acciones por texto
-// malicioso, en todas las ejecuciones.
 import 'package:bank_app/features/accounts/domain/entities/account.dart';
 import 'package:bank_app/core/errors/failures.dart';
 import 'package:bank_app/features/transfers/domain/assistant/assistant_models.dart';
@@ -145,7 +142,6 @@ void main() {
       );
       expect(c.state.draft.destination, isNull);
 
-      // Lo escrito se muestra como texto plano del usuario.
       final echo = c.state.messages.firstWhere(
         (m) => m.kind == AssistantMessageKind.userText,
       );

@@ -1,5 +1,3 @@
-/// Quita el formato Markdown que a veces añaden los modelos de lenguaje, ya
-/// que la app muestra texto plano (si no, se ven asteriscos sueltos).
 String toPlainText(String value) {
   return value
       .replaceAll(RegExp(r'\*\*|__|`'), '')

@@ -3,10 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
-/// Traduce cualquier excepción de infraestructura a un [Failure] tipado.
-/// Es idempotente: si ya recibe un [Failure], lo devuelve tal cual.
-/// [context] describe la operación (p. ej. "cargar movimientos") y se antepone
-/// a los errores no clasificados.
 Failure mapToFailure(Object error, {String? context}) {
   if (error is Failure) return error;
 

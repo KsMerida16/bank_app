@@ -40,7 +40,6 @@ class _MockSaveFav extends Mock implements SaveFavoriteUseCase {}
 
 class _MockRemoveFav extends Mock implements RemoveFavoriteUseCase {}
 
-/// Dashboard ya cargado con una cuenta, sin tocar el backend.
 class _LoadedDashboard extends DashboardNotifier {
   _LoadedDashboard()
     : super(
@@ -144,8 +143,6 @@ void main() {
   testWidgets('formulario válido envía la solicitud con operationId', (
     tester,
   ) async {
-    // El caso de éxito navega con go_router; aquí se responde con un error
-    // de negocio para comprobar la solicitud enviada y el mensaje traducido.
     when(() => transfer(any())).thenThrow(
       const ValidationFailure('Fondos', reason: 'insufficient_funds'),
     );

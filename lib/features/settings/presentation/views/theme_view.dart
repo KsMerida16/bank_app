@@ -49,7 +49,6 @@ class ThemePage extends ConsumerWidget {
   }
 }
 
-/// Opción de tema con el mismo estilo que las opciones de idioma.
 class _ThemeTile extends StatelessWidget {
   const _ThemeTile({
     super.key,

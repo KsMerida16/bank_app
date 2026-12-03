@@ -111,7 +111,6 @@ class _BodyWidgetState extends ConsumerState<BodyWidget> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Email
                     Text(t.userLabel, style: TextStyle(color: c.textSecondary)),
                     const SizedBox(height: 8),
                     TextField(
@@ -124,7 +123,6 @@ class _BodyWidgetState extends ConsumerState<BodyWidget> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Password
                     Text(
                       t.passwordLabel,
                       style: TextStyle(color: c.textSecondary),
@@ -154,7 +152,6 @@ class _BodyWidgetState extends ConsumerState<BodyWidget> {
                     ),
                     const SizedBox(height: 28),
 
-                    // Botón primario
                     ElevatedButton(
                       onPressed: () async {
                         final email = emailController.text;
@@ -201,7 +198,6 @@ class _BodyWidgetState extends ConsumerState<BodyWidget> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Texto inferior
                     Center(
                       child: RichText(
                         text: TextSpan(
@@ -233,8 +229,6 @@ class HeaderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    //final title = Provider.of<LoginProvider>(context).title;
-
     ref.watch(signInRiverpodProvider);
 
     return const Column(

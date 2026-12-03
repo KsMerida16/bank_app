@@ -14,7 +14,7 @@ class ThemedLogo extends StatelessWidget {
       asset,
       height: height,
       fit: BoxFit.contain,
-      semanticLabel: 'App logo', // i18n si quieres
+      semanticLabel: 'App logo',
     );
   }
 }

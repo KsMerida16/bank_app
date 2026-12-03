@@ -1,9 +1,5 @@
 import 'package:bank_app/l10n/app_localizations.dart';
 
-/// Devuelve el mensaje de un error de negocio en el idioma de la app.
-///
-/// El backend envía un `reason` estable; si no hay traducción para ese motivo
-/// (o no hay motivo) se muestra [fallback], el mensaje original.
 String localizedFailureMessage(
   AppLocalizations t, {
   String? reason,

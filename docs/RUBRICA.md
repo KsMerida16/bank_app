@@ -27,7 +27,7 @@ Estado: ✅ evidencia en el repo · 🟡 parcial · 🔴 pendiente
 | Módulo | Entregable | Evidencia |
 |---|---|---|
 | 5 · HU 5.1 | Servicio de validación en Python y su documentación | `functions/` (reglas en `transfer_rules.py`), `docs/API-PYTHON.md`, 92 pruebas pytest |
-| 6 · HU 6.1 | API Node.js + TypeScript con endpoints documentados | `api/`, `api/openapi.yaml`, `api/README.md`, `specs/014-api-node-ts/` |
+| 6 · HU 6.1 | API Node.js + TypeScript con endpoints documentados | `api/`, `api/openapi.yaml`, `api/README.md`, `specs/014-api-node-ts/`; la app transfiere por la API con `--dart-define=API_BASE_URL` |
 | 6 · HU 6.2 | Middleware de autenticación JWT | `api/src/auth.ts` y `api/test/auth.test.ts` |
 | 7 · HU 7.1 | Tests unitarios y de widgets; documento de prompts | `test/`, `api/test/`, `docs/PROMPTS.md` |
 | 8 | Proyecto end-to-end, arquitectura, diagramas, CI y demo | `README.md`, `docs/ARCHITECTURE.md`, `docs/FLUJOS.md`, `.github/workflows/ci.yml`, `docs/SUSTENTACION.md` (el video se graba al final) |

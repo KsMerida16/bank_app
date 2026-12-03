@@ -49,7 +49,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            // Avatar
             CircleAvatar(
               radius: 18,
               backgroundColor: c.divider,
@@ -61,7 +60,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                   : null,
             ),
             const SizedBox(width: 12),
-            // Bienvenida
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +83,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               ),
             ),
             const SizedBox(width: 12),
-            // Botón de búsqueda
             _RoundIconButton(
               icon: Icons.search,
               bg: _blend(c.surface, Colors.white.withValues(alpha: 0.04)),
@@ -114,17 +111,12 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Tarjeta principal
               _CreditCard(c: c, userName: currentUser),
-              //_Account(c: c),
-              //const CarruselEnfocado(),
               const SizedBox(height: 20),
 
-              // Acciones rápidas
               _QuickActionsRow(c: c),
               const SizedBox(height: 24),
 
-              // Encabezado de sección
               Row(
                 children: [
                   Expanded(
@@ -141,7 +133,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                     onTap: () {},
                     child: Text(
                       t.seeAll,
-                      //'See All',
                       style: TextStyle(
                         color: c.primary,
                         fontWeight: FontWeight.w600,
@@ -152,9 +143,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               ),
               const SizedBox(height: 12),
 
-              // Lista de transacciones (mock)
-
-              // Apple
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -168,7 +156,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               ),
               _DividerLine(c: c),
 
-              // Spotify
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -182,7 +169,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               ),
               _DividerLine(c: c),
 
-              //Money transfer 300
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -192,11 +178,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                 title: 'Money Transfer',
                 subtitle: t.transaction,
                 amountText: '\$300',
-                amountColor: c.primary, // positivo resaltado en primario
+                amountColor: c.primary,
               ),
               _DividerLine(c: c),
 
-              //Money transfer 500
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -206,11 +191,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                 title: 'Money Transfer',
                 subtitle: t.transaction,
                 amountText: '\$500',
-                amountColor: c.primary, // positivo resaltado en primario
+                amountColor: c.primary,
               ),
               _DividerLine(c: c),
 
-              // Grocery
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -224,7 +208,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               ),
               _DividerLine(c: c),
 
-              //Money transfer 200
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -234,11 +217,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                 title: 'Money Transfer',
                 subtitle: t.transaction,
                 amountText: '\$200',
-                amountColor: c.primary, // positivo resaltado en primario
+                amountColor: c.primary,
               ),
               _DividerLine(c: c),
 
-              // Apple
               _TransactionTile(
                 c: c,
                 leading: _CircleBrand(
@@ -253,7 +235,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               _DividerLine(c: c),
 
               SizedBox(height: kBottomNavigationBarHeight + 16 + bottom),
-              //const SizedBox(height: 20), // espacio para el bottom bar
             ],
           ),
         ),
@@ -263,8 +244,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     );
   }
 }
-
-// =============== Sección: widgets internos de la pantalla ===============
 
 class _CreditCard extends StatelessWidget {
   const _CreditCard({required this.c, required this.userName});
@@ -292,7 +271,6 @@ class _CreditCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Círculos decorativos
           Positioned(
             right: -40,
             bottom: -30,
@@ -310,13 +288,11 @@ class _CreditCard extends StatelessWidget {
             ),
           ),
 
-          // Contenido de la tarjeta
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Fila superior: chip + marca
                 Row(
                   children: [
                     _CardChip(c: c),
@@ -325,7 +301,6 @@ class _CreditCard extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
-                // Número principal
                 Text(
                   '4562  1122  4595  7852',
                   style: TextStyle(
@@ -337,7 +312,6 @@ class _CreditCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Detalles inferiores
                 Row(
                   children: [
                     _MiniField(
@@ -352,7 +326,7 @@ class _CreditCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     _MiniField(
-                      label: t.expiryDate, //'Expiry Date',
+                      label: t.expiryDate,
                       value: '24/2000',
                       color: c.onPrimary,
                     ),
@@ -396,41 +370,12 @@ class _Account extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Círculos decorativos
-          // Positioned(
-          //   right: -40,
-          //   bottom: -30,
-          //   child: _CircleBlob(
-          //     diameter: 160,
-          //     color: Colors.black.withValues(alpha: 0.15),
-          //   ),
-          // ),
-          // Positioned(
-          //   right: 40,
-          //   bottom: -20,
-          //   child: _CircleBlob(
-          //     diameter: 120,
-          //     color: Colors.black.withValues(alpha: 0.12),
-          //   ),
-          // ),
-
-          // Contenido de la tarjeta
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Fila superior: chip + marca
-                Row(
-                  children: [
-                    //_CardChip(c: c),
-                    const Spacer(),
-                    //_MastercardMark(),
-                    _MoneyMark(),
-                  ],
-                ),
-                //const Spacer(),
-                // Número principal
+                Row(children: [const Spacer(), _MoneyMark()]),
                 Text(
                   '3510597895',
                   style: TextStyle(
@@ -442,7 +387,6 @@ class _Account extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Detalles inferiores
                 Row(
                   children: [
                     _MiniField(
@@ -497,7 +441,6 @@ class _CardChip extends StatelessWidget {
 class _MastercardMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // Marca simple con dos círculos intersectados
     return const SizedBox(
       width: 56,
       height: 24,
@@ -515,7 +458,6 @@ class _MastercardMark extends StatelessWidget {
 class _MoneyMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // Marca simple con dos círculos intersectados
     return const SizedBox(
       width: 56,
       height: 24,
@@ -615,11 +557,11 @@ class _QuickActionsRow extends StatelessWidget {
           onTap: () {
             context.goNamed(Routes.transfer);
           },
-        ), //),
-        _QuickAction(icon: Icons.south_west, label: t.receive), //'Receive'),
+        ),
+        _QuickAction(icon: Icons.south_west, label: t.receive),
         _QuickAction(
           icon: Icons.account_balance_wallet_outlined,
-          label: t.loan, //'Loan',
+          label: t.loan,
         ),
         _QuickAction(icon: Icons.add, label: t.topup),
       ],
@@ -832,7 +774,6 @@ class _BottomNavMock extends StatelessWidget {
         ],
         currentIndex: 0,
         onTap: (int index) {
-          // Home
           if (index == 0) {
             context.goNamed(Routes.dashboard);
             return;
@@ -847,7 +788,6 @@ class _BottomNavMock extends StatelessWidget {
   }
 }
 
-// Utilidad para mezclar colores con el surface actual (suaviza fondos).
 Color _blend(Color base, Color overlay) => Color.alphaBlend(overlay, base);
 
 class CarruselEnfocado extends StatefulWidget {
@@ -892,10 +832,7 @@ class _CarruselEnfocadoState extends State<CarruselEnfocado> {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        color: c.onPrimary,
-                        //Colors.primaries[index % Colors.primaries.length],
-                      ),
+                      child: Container(color: c.onPrimary),
                     ),
                   ),
                 ),

@@ -106,7 +106,8 @@ Pruebas del backend: `cd functions && pytest -q`.
 ## API en Node.js + TypeScript (módulo 6)
 Carpeta `api/`: API REST de cuentas, movimientos y transferencias protegida con JWT (ID token de Firebase). Valida el
 formato, comprueba que las cuentas sean del usuario y delega la transferencia en la Cloud Function de Python.
-Contrato: `api/openapi.yaml`; uso y pruebas: `api/README.md`. Spec: `specs/014-api-node-ts/`.
+Contrato: `api/openapi.yaml`; uso y pruebas: `api/README.md`. La app puede transferir por la API con
+`--dart-define=API_BASE_URL=http://10.0.2.2:3000` (sin esa opción usa la Cloud Function directamente). Spec: `specs/014-api-node-ts/`.
 
 ## Documentación de entrega (módulos 5–8)
 - Servicio de validación en Python (HU 5.1): `docs/API-PYTHON.md`.

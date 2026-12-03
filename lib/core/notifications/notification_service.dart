@@ -63,7 +63,6 @@ class NotificationsService {
 
     AppLogger.debug('FCM token obtenido: ${token != null}');
 
-    // El token puede cambiar.
     _firebaseMessaging.onTokenRefresh.listen((_) {
       AppLogger.debug('FCM token actualizado');
     });
@@ -77,7 +76,6 @@ class NotificationsService {
         ?.read(notificationsNotifierProvider.notifier)
         .addNotification(notification);
 
-    // Mostramos además una Local Notification.
     await _showLocalNotification(message);
   }
 
@@ -183,7 +181,6 @@ class NotificationsService {
     );
   }
 
-  /// Muestra una notificación local (por ejemplo, tras una acción del usuario).
   Future<void> showLocalNotification({
     required String title,
     required String body,

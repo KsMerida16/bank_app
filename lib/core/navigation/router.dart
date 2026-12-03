@@ -32,7 +32,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         return Routes.dashboardLocation;
       }
 
-      return null; // deja pasar la navegación normalmente
+      return null;
     },
     routes: [
       GoRoute(path: '/', redirect: (context, state) => Routes.signinLocation),

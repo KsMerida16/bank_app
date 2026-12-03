@@ -9,14 +9,11 @@ MAX_TRANSFER_AMOUNT = Decimal("50000.00")
 MAX_NOTE_LENGTH = 100
 CENT = Decimal("0.01")
 
-# Comisión por transferir a terceros: 1 % con mínimo y máximo, solo desde el
-# umbral. Entre cuentas del mismo cliente no se cobra.
 FEE_THRESHOLD = Decimal("500.00")
 FEE_RATE = Decimal("0.01")
 MIN_FEE = Decimal("5.00")
 MAX_FEE = Decimal("50.00")
 
-# Guatemala no usa horario de verano: UTC-6 fijo todo el año.
 GT_TZ = timezone(timedelta(hours=-6))
 
 
@@ -24,12 +21,6 @@ _OPERATION_ID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 
 class TransferError(Exception):
-    """Error de negocio.
-
-    `code` equivale al código de `HttpsError`. `reason` es un identificador
-    estable (no depende del idioma) para que la app muestre el mensaje
-    traducido; `message` queda como texto de respaldo en español.
-    """
 
     def __init__(self, code: str, message: str, reason: str | None = None) -> None:
         super().__init__(message)
@@ -39,7 +30,6 @@ class TransferError(Exception):
 
 
 def parse_amount(raw: Any) -> Decimal:
-    """Convierte el monto recibido y valida que sea un importe razonable."""
     if raw is None or isinstance(raw, bool):
         raise TransferError(
             "invalid-argument", "El monto es obligatorio.", "amount_invalid"
@@ -74,7 +64,6 @@ def parse_amount(raw: Any) -> Decimal:
 
 
 def clean_note(raw: Any) -> str:
-    """Normaliza la nota opcional (texto plano, longitud limitada)."""
     if raw is None:
         return ""
     if not isinstance(raw, str):
@@ -83,11 +72,6 @@ def clean_note(raw: Any) -> str:
 
 
 def clean_operation_id(raw: Any) -> str | None:
-    """Identificador de idempotencia opcional enviado por la app.
-
-    Si el mismo identificador llega otra vez (reintento, doble toque o
-    respuesta perdida) la transferencia no se repite.
-    """
     if raw is None or raw == "":
         return None
     if not isinstance(raw, str) or not _OPERATION_ID.fullmatch(raw.strip()):
@@ -102,7 +86,6 @@ def clean_operation_id(raw: Any) -> str | None:
 def operation_fingerprint(
     source_number: str, dest_number: str, amount: Decimal
 ) -> dict[str, str]:
-    """Datos que identifican qué se pidió con un identificador de operación."""
     return {"from": source_number, "to": dest_number, "amount": str(amount)}
 
 
@@ -127,7 +110,6 @@ def validate_transfer(
     amount: Decimal,
     fee: Decimal = Decimal("0.00"),
 ) -> None:
-    """Valida la transferencia. Lanza `TransferError` si no se puede hacer."""
     if source is None:
         raise TransferError(
             "not-found", "La cuenta de origen no existe.", "source_not_found"
@@ -177,13 +159,6 @@ def build_movements(
     dest: Mapping[str, Any],
     note: str = "",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Arma los movimientos (débito del origen, crédito del destino).
-
-    Mismo formato que usa la app: `date` YYYY-MM-DD y `timestamp` ordenable
-    como texto. El timestamp debe ser único por usuario (es el cursor de la
-    paginación), por eso el crédito se desfasa 1 microsegundo: así no choca
-    si ambas cuentas son del mismo usuario.
-    """
     debit_time = now.astimezone(GT_TZ)
     credit_time = debit_time + timedelta(microseconds=1)
     suffix = f" · {note}" if note else ""

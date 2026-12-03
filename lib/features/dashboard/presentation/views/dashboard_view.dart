@@ -48,8 +48,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
   }
 
   String? _resolveDashboardUserId() {
-    // El identificador del cliente es el UID de Firebase Auth: es inmutable y
-    // no expone datos personales (el correo puede cambiar y es PII).
     final uid = firebase_auth.FirebaseAuth.instance.currentUser?.uid.trim();
     if (uid != null && uid.isNotEmpty) return uid;
 
@@ -122,7 +120,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            // Avatar
             CircleAvatar(
               radius: 18,
               backgroundColor: c.divider,
@@ -134,7 +131,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                   : null,
             ),
             const SizedBox(width: 12),
-            // Bienvenida
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +164,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
             ),
 
             const SizedBox(width: 8),
-            // Botón de cierre de sesión
             RoundIconButton(
               icon: Icons.logout,
               bg: cardFill(context),
@@ -287,7 +282,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Tarjeta principal
                       CardsCarousel(
                         c: c,
                         userName: currentUser,
@@ -299,7 +293,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Acciones rápidas
                       QuickActionsRow(
                         c: c,
                         holderName: currentUser,
@@ -307,7 +300,6 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Encabezado de sección
                       Row(
                         children: [
                           Expanded(
@@ -416,5 +408,3 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
     return Icons.receipt_long_outlined;
   }
 }
-
-// =============== Sección: widgets internos de la pantalla ===============

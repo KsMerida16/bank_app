@@ -22,6 +22,7 @@ Pull Requests los hace la autora; la IA no tiene acceso de escritura al reposito
 | 7 | "Quita el `as dynamic`, mueve cuentas y usuarios a `features`, agrega widget test del formulario y caché de catálogos" | Refactor del dashboard, carpetas movidas, tests `transfer_form_test` y `catalogs_repository_cache_test` | `flutter analyze` y `flutter test` |
 | 8 | "En la notificación el monto y la cuenta están intercambiados" (con captura) | Corrección del orden de argumentos de `transferNotifBody` | Nueva transferencia en el emulador |
 | 9 | "Haz una API en Node + TypeScript con JWT" | Carpeta `api/` (Express, middleware JWT, 41 pruebas), spec `014-api-node-ts` | `npm run typecheck` y `npm test` |
+| 10 | "Haz que la app consuma la API y quita todos los comentarios del código" | `TransfersApiDataSource` (activable con `API_BASE_URL`), prueba `transfers_api_data_source_test`, código sin comentarios | `flutter analyze`, `flutter test`, y verificación de que el código no cambió salvo los comentarios |
 
 > Completa esta tabla con los prompts de las primeras etapas del proyecto (SDD, DI y errores tipados,
 > comisiones, favoritas, idempotencia, notificaciones, skill `/validar-cambios`, Graphify) que quieras mostrar.

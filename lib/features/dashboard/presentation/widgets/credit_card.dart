@@ -47,7 +47,6 @@ class CreditCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Círculos decorativos
           Positioned(
             right: -40,
             bottom: -30,
@@ -65,13 +64,11 @@ class CreditCard extends StatelessWidget {
             ),
           ),
 
-          // Contenido de la tarjeta
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Fila superior: chip + marca
                 Row(
                   children: [
                     _CardChip(c: c),
@@ -80,7 +77,6 @@ class CreditCard extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
-                // Número principal
                 Text(
                   _formattedCardNumber(cardNumber),
                   style: TextStyle(
@@ -92,7 +88,6 @@ class CreditCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Detalles inferiores
                 Row(
                   children: [
                     _MiniField(
@@ -107,7 +102,7 @@ class CreditCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     _MiniField(
-                      label: t.expiryDate, //'Expiry Date',
+                      label: t.expiryDate,
                       value: expiryDate,
                       color: c.onPrimary,
                     ),
@@ -170,7 +165,6 @@ class _CardChip extends StatelessWidget {
 class _MastercardMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // Marca simple con dos círculos intersectados
     return const SizedBox(
       width: 56,
       height: 24,

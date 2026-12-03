@@ -2,9 +2,9 @@
 
 ```
 lib/
-├── core/            # transversal: errores, red, logging, navegación, entornos, notificaciones
-│   ├── accounts/ users/ catalogs/   # dominios compartidos (data/domain)
+├── core/            # transversal: errores, red, logging, navegación, entornos, notificaciones, catálogos
 ├── features/
+│   ├── accounts/  users/             # dominios base (data/domain), usados por dashboard y transferencias
 │   ├── auth/  dashboard/  notifications/  settings/  history/  transfers/
 │   │   ├── data/          # data sources (Firebase), models (freezed/json), repository impl
 │   │   ├── domain/        # entities, repository (interfaces), use cases
@@ -13,12 +13,18 @@ lib/
 ```
 
 ## Regla de dependencias
-`presentation → domain ← data`. El dominio no conoce Flutter/Firebase/Dio. Un feature no importa otro feature;
-lo compartido sube a `core/`.
+`presentation → domain ← data`. El dominio no conoce Flutter/Firebase/Dio. Los features no se importan entre sí,
+salvo los dominios base `accounts` y `users`; la infraestructura transversal vive en `core/`.
 
 ## Flujo de una petición (movimientos)
 UI (`dashboard_view`) → `DashboardNotifier` → `GetMovsByPageUseCase` → `MovementsRepository` (interfaz) →
 `MovementsRepositoryImpl` → `FirebaseMovementsDataSource` → Firestore.
+
+## Backends (fuera de `lib/`)
+- `functions/` — Cloud Functions en Python: reglas de negocio, transferencias atómicas y asistente con IA
+  (`docs/API-PYTHON.md`).
+- `api/` — API REST en Node.js + TypeScript con JWT; delega las transferencias en `functions/` (`api/README.md`).
+- Diagramas de flujo: `docs/FLUJOS.md`.
 
 ## Cómo agregar un feature sin afectar a otros
 1. Crear `specs/NNN-feature/` (spec, plan, tasks).

@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: BankPick API
+  version: 1.0.0
+  description: >
+    API REST (Node.js + TypeScript) de cuentas, movimientos y transferencias.
+    Todos los endpoints, salvo /health, exigen un JWT (ID token de Firebase Auth)
+    en `Authorization: Bearer <token>`. Las transferencias se delegan en la Cloud
+    Function `transfer_funds` (Python), que aplica las reglas de negocio.
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      security: []
+      responses:
+        "200":
+          description: Servicio activo
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string, example: ok } } }
+  /accounts:
+    get:
+      summary: Cuentas del usuario autenticado
+      responses:
+        "200":
+          description: Lista de cuentas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Account" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /accounts/{number}/movements:
+    get:
+      summary: Movimientos de una cuenta propia (paginados, más recientes primero)
+      parameters:
+        - { name: number, in: path, required: true, schema: { type: string, pattern: "^[0-9]{6,20}$" } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { name: cursor, in: query, description: "nextCursor de la página anterior", schema: { type: string } }
+      responses:
+        "200":
+          description: Página de movimientos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Movement" } }
+                  nextCursor: { type: string, nullable: true }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: La cuenta no existe o no es del usuario }
+  /transfers:
+    post:
+      summary: Transferir dinero desde una cuenta propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransferRequest" }
+      responses:
+        "201":
+          description: Transferencia realizada (o repetida con el mismo operationId)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransferResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: La cuenta de origen no es del usuario }
+        "404": { description: La cuenta de destino no existe }
+        "409": { description: operationId ya usado con otros datos }
+        "502": { description: El servicio de transferencias no responde }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Unauthorized:
+      description: Falta el token o es inválido o está vencido
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    BadRequest:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            message: { type: string }
+            reason: { type: string, example: invalid_amount }
+    Account:
+      type: object
+      properties:
+        number: { type: string, example: "10000001111" }
+        type: { type: string, example: Ahorro }
+        currency: { type: string, example: GTQ }
+        name: { type: string }
+        balance: { type: number, example: 12500.5 }
+    Movement:
+      type: object
+      properties:
+        date: { type: string, example: "2026-12-01" }
+        timestamp: { type: string, example: "2026-12-01T10:00:00.000000" }
+        description: { type: string }
+        amount: { type: number }
+        type: { type: string, example: Débito }
+        sign: { type: string, example: "-" }
+        category: { type: string, example: Transfer }
+    TransferRequest:
+      type: object
+      required: [fromAccountNumber, toAccountNumber, amount]
+      properties:
+        fromAccountNumber: { type: string, pattern: "^[0-9]{6,20}$" }
+        toAccountNumber: { type: string, pattern: "^[0-9]{6,20}$" }
+        amount: { type: number, exclusiveMinimum: true, minimum: 0, description: "Máximo 2 decimales" }
+        note: { type: string, maxLength: 100 }
+        operationId: { type: string, pattern: "^[A-Za-z0-9_-]{16,64}$", description: "Idempotencia: repetirlo no mueve dinero otra vez" }
+    TransferResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+        newBalance: { type: number }
+        reference: { type: string }
+        fee: { type: number }
+        duplicate: { type: boolean }

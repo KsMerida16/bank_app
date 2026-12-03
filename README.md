@@ -103,6 +103,18 @@ Pruebas del backend: `cd functions && pytest -q`.
 3. Reinicia los emuladores. Sin clave, el asistente muestra que la IA no está disponible y los botones siguen funcionando.
 4. Nunca pongas la clave en el código, en la app ni en un commit. En producción se usaría Secret Manager.
 
+## API en Node.js + TypeScript (módulo 6)
+Carpeta `api/`: API REST de cuentas, movimientos y transferencias protegida con JWT (ID token de Firebase). Valida el
+formato, comprueba que las cuentas sean del usuario y delega la transferencia en la Cloud Function de Python.
+Contrato: `api/openapi.yaml`; uso y pruebas: `api/README.md`. Spec: `specs/014-api-node-ts/`.
+
+## Documentación de entrega (módulos 5–8)
+- Servicio de validación en Python (HU 5.1): `docs/API-PYTHON.md`.
+- API Node + TypeScript y JWT (HU 6.1 y 6.2): `api/README.md`, `api/openapi.yaml`.
+- IA, refactor y pruebas (HU 7.1): `docs/PROMPTS.md`, `docs/IA.md`, `docs/ASISTENTE-EVALS.md`.
+- Arquitectura y diagramas de flujo: `docs/ARCHITECTURE.md`, `docs/FLUJOS.md`.
+- Pipeline CI: `.github/workflows/ci.yml`. Demo: `docs/SUSTENTACION.md`.
+
 ## Flujo de ramas y versionado
 - `master` protegida; trabajo en `feature/*`, `fix/*`, `chore/*` y Pull Request con CI verde.
 - Commits: Conventional Commits. Versiones con tags semánticos (`v1.0.0`) y `version:` en `pubspec.yaml`.

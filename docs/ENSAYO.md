@@ -3,11 +3,12 @@
 Objetivo: llegar a la presentación habiendo repetido la demo, con un plan B si algo falla. El guion está en `docs/SUSTENTACION.md` (3 minutos: 30 + 60 + 25 + 20 + 25 + 20 segundos).
 
 ## Antes de ensayar (una vez)
-1. Terminal 1: `firebase emulators:start --project bankpick-dev`
-2. Terminal 2, en `tools/seed`: define `$env:SEED_PASSWORD` (tu contraseña) y corre `node seed.js --yes`
-3. Terminal 3: `flutter run -t lib/main_dev.dart --dart-define=USE_EMULATOR=true`
-4. Entra como `ana.demo@example.com`. Deja abiertos: `localhost:4000`, el PR con CI en verde, `docs/ARCHITECTURE.md` y `graphify-out/graph.html`.
-5. Después de cada ensayo, vuelve a correr el seed para dejar el saldo inicial.
+La demo corre contra **Firebase real** (proyecto `bankpick-dev`, plan Blaze), no contra emuladores.
+1. Una sola vez: `firebase deploy --only firestore:rules,firestore:indexes,functions --project bankpick-dev` y el seed (ver `README.md`). Espera a que el índice compuesto de `movs` diga "Habilitado" en la consola.
+2. Abre el emulador Android (o el celular) y corre: `flutter run -t lib/main_dev.dart` (sin `USE_EMULATOR`). En el log debe verse `[EMULATORS] DESACTIVADOS: usando Firebase real`.
+3. Entra como `ana.demo@example.com`. Deja abiertos: la consola de Firebase (Firestore → Datos → `movs` y Functions), el PR con CI en verde, `docs/ARCHITECTURE.md` y `graphify-out/graph.html`.
+4. Cada ensayo crea movimientos reales y cambia saldos. Para volver al saldo inicial, corre otra vez el seed contra Firebase real (ver `README.md`).
+5. El asistente usa Gemini con la llave en `functions/.env.bankpick-dev` (fuera del repo). Si la cuota se agota, la app muestra el respaldo con botones: es parte de la demo de falla controlada.
 
 ## Rondas
 Cronometra cada ronda con el celular y anota el resultado.
@@ -39,6 +40,7 @@ Meta: 3 minutos o menos en la ronda 2, sin que falle nada en pantalla.
 - **¿Qué revisaste tú a mano del código generado con IA?** Reglas de Firestore, seguridad de la API (verificación del token), topes y cuotas, y que no hubiera llaves en el repo.
 
 ## El día de la presentación
-- Llega con los emuladores ya levantados y el seed corrido.
+- Llega con el emulador/celular ya corriendo la app, la sesión de Ana iniciada y la consola de Firebase abierta en `movs`.
+- Ten a mano el video y las capturas de respaldo (plan B) por si falla la red o Firebase.
 - Silencia notificaciones del sistema y cierra otras apps.
 - Si te preguntan algo que no implementaste, dilo y explica qué harías (es mejor que improvisar).

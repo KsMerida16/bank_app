@@ -55,6 +55,23 @@ Requisitos: Firebase CLI, Java 21+, Python 3.13 (entorno virtual en `functions/v
 cd functions && python -m venv venv && venv/Scripts/pip install -r requirements.txt   # Windows
 ```
 
+### Opción A: Firebase real (demo y sustentación)
+Proyecto `bankpick-dev` (plan Blaze; Authentication con correo y contraseña habilitado).
+1. **Desplegar** (una vez): `firebase deploy --only firestore:rules,firestore:indexes,functions --project bankpick-dev`.
+   Las funciones leen sus variables de `functions/.env.bankpick-dev` (GEMINI_API_KEY, etc.; ignorado por git, nunca se sube).
+   Espera a que el índice compuesto de `movs` aparezca "Habilitado" en la consola (Firestore → Índices).
+2. **Datos demo** (una vez, en `tools/seed`; usa una cuenta de servicio fuera del repo y tu propia contraseña de 8+ caracteres):
+   ```powershell
+   $env:GOOGLE_APPLICATION_CREDENTIALS="<ruta a tu JSON de cuenta de servicio, fuera del repo>"
+   $env:GCLOUD_PROJECT="bankpick-dev"
+   $env:SEED_PASSWORD="<tu contraseña>"
+   npm install
+   node seed.js --yes
+   ```
+3. **App**: `flutter run -t lib/main_dev.dart` (sin `USE_EMULATOR`; el log muestra `[EMULATORS] DESACTIVADOS: usando Firebase real`).
+   En Android, si el inicio de sesión falla, agrega la huella SHA-1 de tu equipo en la consola de Firebase.
+
+### Opción B: emuladores locales (desarrollo)
 1. **Emuladores** (terminal 1): `firebase emulators:start --project bankpick-dev`
 2. **Datos demo** (terminal 2, en `tools/seed`; elige tu propia contraseña de 8+ caracteres, no se guarda en el repo):
    ```powershell
